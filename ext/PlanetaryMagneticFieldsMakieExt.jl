@@ -14,7 +14,7 @@ _component(field, idx::Int) = getindex.(field, idx)
 _component(field, f) = f.(field)
 
 function PlanetaryMagneticFields.plot_fieldmap!(
-        ax, model;
+        ax, model, t...;
         r = 1.0, nlat = 180, nlon = 360,
         idx = 1,
         colormap = :RdBu,
@@ -22,7 +22,7 @@ function PlanetaryMagneticFields.plot_fieldmap!(
         kwargs...
     )
 
-    vecs = fieldmap(model; r, nlat, nlon)
+    vecs = fieldmap(model, t...; r, nlat, nlon)
     field = _component(vecs, idx)
     lo, hi = extrema(field)
     # Diverging colormap when the data straddles zero
@@ -30,11 +30,13 @@ function PlanetaryMagneticFields.plot_fieldmap!(
     return surface!(ax, vecs.lons, vecs.lats, field; colormap, colorrange, shading, kwargs...)
 end
 
-function PlanetaryMagneticFields.plot_fieldmap(model; r = 1.0, figure = (;), kwargs...)
+function PlanetaryMagneticFields.plot_fieldmap(model, t...; r = 1.0, figure = (;), kwargs...)
     fig = Figure(; figure...)
-    (ax, plot), _ = plot_fieldmap(fig[1, 1], model; r, kwargs...)
+    (ax, plot), _ = plot_fieldmap(fig[1, 1], model, t...; r, kwargs...)
     return Makie.FigureAxisPlot(fig, ax, plot)
 end
+
+const FigurePosition = Union{Figure, GridPosition, GridSubposition, GridLayout}
 
 _label(idx) = if idx == 1
     "Bᵣ [nT]"
@@ -47,7 +49,7 @@ elseif idx == norm
 end
 
 function PlanetaryMagneticFields.plot_fieldmap(
-        fpos, model; r = 1.0,
+        fpos::FigurePosition, model, t...; r = 1.0,
         axis = (;),
         dest = "+proj=moll",
         idx = 1,
@@ -60,7 +62,7 @@ function PlanetaryMagneticFields.plot_fieldmap(
     )
 
     ax = GeoAxis(fpos[1, 1]; dest, axis...)
-    sf = plot_fieldmap!(ax, model; r = r, idx = idx, kwargs...)
+    sf = plot_fieldmap!(ax, model, t...; r = r, idx = idx, kwargs...)
     label = _label(idx)
     cb = add_colorbar ? Colorbar(fpos[1, 1, position], sf; label, vertical, flipaxis, alignmode) : nothing
     return Makie.AxisPlot(ax, sf), cb

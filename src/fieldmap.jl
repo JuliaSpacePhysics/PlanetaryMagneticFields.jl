@@ -37,6 +37,8 @@ Base.IndexStyle(::Type{<:LazyFieldMap}) = IndexCartesian()
 @inline Base.getindex(m::LazyFieldMap, i::Int, j::Int) =
     @inbounds m.model(m.r, m.θs[j], m.φs[i])
 
+fieldmap(model, t; kw...) = fieldmap(at(model, t); kw...)
+
 function fieldmap(model; r = 1.0, nlat = 180, nlon = 360)
     # Latitude spans -90 to 90 (south to north); θ = colatitude = π/2 - lat.
     # Longitude spans -180 to 180; sin/cos are 2π-periodic so no wrap needed.

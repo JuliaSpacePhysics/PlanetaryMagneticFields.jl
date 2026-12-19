@@ -24,19 +24,14 @@ function load_model(model; degree = nothing, order = nothing, use_cache = false)
 end
 
 """
-    fieldmap(model; r = 1.0, nlat = 180, nlon = 360)
+    fieldmap(model[, t]; r = 1.0, nlat = 180, nlon = 360)
 
-Lazy magnetic-field grid at radial distance `r` [planetary radii]. Returns a
-[`LazyFieldMap`](@ref) of size `(nlon, nlat)` whose elements `[Bᵣ, Bθ, Bφ]` are
-computed on access. Project components by broadcasting; recover axes via
-`field.lons` and `field.lats`.
+Lazy `(nlon, nlat)` grid of `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
+Time-varying models such as `IGRF()` need `t`.
 
-# Example
 ```julia
-model = load_model("jrm09")
-field = fieldmap(model; r=1.0)
-Br = getindex.(field, 1)        # radial component
-B  = norm.(field)               # magnitude
+field = fieldmap(IGRF(), Date(2020))
+Br = getindex.(field, 1)        # or `norm.(field)`
 field.lons, field.lats          # axes in degrees
 ```
 """
@@ -83,41 +78,28 @@ end
 
 
 """
-    plot_fieldmap!(ax, model; r=1.0, nlat=180, nlon=360, kwargs...)
+    plot_fieldmap!(ax, model[, t]; idx = 1, kwargs...)
 
-Plot a magnetic field map on an existing GeoAxis `ax`, with `nlat` and `nlon` determining the number of latitude and longitude points, respectively.
+Draw a [`fieldmap`](@ref) on the `GeoAxis` `ax` and return the plot. `idx` selects
+`Bᵣ` (1), `Bθ` (2), `Bφ` (3) or a function of the field vector such as `norm`.
+Keywords of `fieldmap` are passed to it, others to `surface!`.
 
-# Example
-```julia
-using CairoMakie, GeoMakie
-using PlanetaryMagneticFields
-
-fig = Figure()
-ax = GeoAxis(fig[1,1]; dest="+proj=moll")
-model = load_model("jrm09")
-sf = plot_fieldmap!(ax, model; r=1.0)
-Colorbar(fig[1,2], sf; label="Br [nT]")
-fig
-```
+Requires GeoMakie and a Makie backend.
 """
 function plot_fieldmap! end
 
 """
-    plot_fieldmap(model; r=1.0, dest="+proj=moll", kwargs...)
+    plot_fieldmap([pos,] model[, t]; dest = "+proj=moll", axis = (;), figure = (;), add_colorbar = true, kwargs...)
 
-Create a complete figure with a magnetic field map.
+Draw a field map with its own `GeoAxis` (projection `dest`, attributes `axis`) and colorbar.
+Other keywords are those of [`plot_fieldmap!`](@ref).
 
-# Arguments
-- `model`: The magnetic field model
-- `r::Real=1.0`: Radial distance in planetary radii
+Returns a `FigureAxisPlot`, or `(AxisPlot, colorbar)` when drawn at the figure position
+`pos`, where `figure` does not apply.
 
-# Example
 ```julia
-using CairoMakie, GeoMakie
-using PlanetaryMagneticFields
-
-model = load_model("jrm09")
-plot_fieldmap(model; r=1.0, title="Jupiter JRM09")
+plot_fieldmap(JRM09(); r = 1.5, axis = (; title = "JRM09"))
+plot_fieldmap(fig[1, 2], IGRF(), Date(2020); idx = norm)
 ```
 """
 function plot_fieldmap end

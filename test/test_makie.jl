@@ -2,6 +2,7 @@ using CairoMakie
 using GeoMakie
 using PlanetaryMagneticFields
 using Test
+using Dates
 
 @testset "plot_fieldmap! on existing GeoAxis" begin
     model = JRM09()
@@ -16,6 +17,8 @@ end
     fap = plot_fieldmap(model; r = 1.0, nlat = 18, nlon = 36)
     @test fap isa Makie.FigureAxisPlot
     @test fap.figure isa Figure
+    @test plot_fieldmap(IGRF(), Date(2020); nlat = 18, nlon = 36) isa Makie.FigureAxisPlot
+    @test first(plot_fieldmap(Figure(), model; nlat = 18, nlon = 36)) isa Makie.AxisPlot
 end
 
 @testset "plot_fieldmap idx variants" begin

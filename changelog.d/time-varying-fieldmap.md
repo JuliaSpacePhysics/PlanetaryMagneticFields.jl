@@ -1,0 +1,1 @@
+- `fieldmap`, `plot_fieldmap` and `plot_fieldmap!` accept a time for time-varying models: `plot_fieldmap(IGRF(), Date(2020))`.

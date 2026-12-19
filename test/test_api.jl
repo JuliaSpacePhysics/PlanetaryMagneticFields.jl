@@ -1,6 +1,7 @@
 using Test
 using PlanetaryMagneticFields: SphericalHarmonicModel
 using LinearAlgebra
+using Dates
 
 @testset "load_model" begin
     # Test loading by unique model name (Symbol)
@@ -84,4 +85,11 @@ end
     @test maximum(Br) < 2.0e6
     @test minimum(Br) > -2.0e6
     @test field_map[3, 5] == model(SphericalPoint(S3RH, 1.0, field_map.θs[5], field_map.φs[3]))
+
+    # Time-varying models need a time, given here or bound with `at`
+    @test_throws ArgumentError fieldmap(IGRF())
+    t = Date(2020)
+    igrf_map = fieldmap(IGRF(), t; nlat = 10, nlon = 20)
+    @test size(igrf_map) == (20, 10)
+    @test igrf_map[1, 2] ≈ IGRF()(SphericalPoint(GEO, 1.0, igrf_map.θs[2], igrf_map.φs[1]), t)
 end
