@@ -41,13 +41,13 @@ model = JRM33(degree=13)
 # Evaluate the field at a position (in planetary radii)
 # Position: 1.5 RJ, 45° colatitude, 0° longitude
 r, θ, φ = 1.5, π/4, 0.0
-B = model(r, θ, φ)  # Returns [B_r, B_θ, B_φ] in nT
+B = model(SphericalPoint(S3RH, r, θ, φ))  # [B_r, B_θ, B_φ] in nT
 
 # Use Cartesian coordinates
-B = model(1.0, 0.0, 0.5; from=:cartesian)  # Returns [B_x, B_y, B_z] in nT
+B = model(S3RH(1.0, 0.0, 0.5))            # [B_x, B_y, B_z] in nT
 
-# Keyword arguments take precedence over constructor arguments
-B_sph = model(1.0, 0.0, 0.5; from=:cartesian, to=:spherical)  # Returns [B_r, B_θ, B_φ]
+# Request a different output representation
+B_sph = model(S3RH(1.0, 0.0, 0.5); to = Spherical)  # [B_r, B_θ, B_φ]
 ```
 
 ## Coordinate Systems
@@ -56,7 +56,7 @@ PlanetaryMagneticFields.jl currently supports two coordinate systems:
 
 ### Spherical Coordinates
 
-- `r`: Radial distance from planet center (in planetary radii, or a Unitful length)
+- `r`: Radial distance from planet center (in planetary radii)
 - `θ`: Colatitude in radians [0, π] (0 at north pole, π at south pole)
 - `φ`: East longitude in radians [0, 2π]
 
@@ -106,7 +106,7 @@ saturn_model = load_model("cassini11")
 neptune_model = load_model("gsfco8")
 
 # Evaluate at the surface
-earth_model(1.0, π/4, 0.0)
+earth_model(SphericalPoint(GEO, 1.0, π/4, 0.0))
 ```
 
 ### Mercury
@@ -217,16 +217,17 @@ using Chairmarks
 @py import JupiterMag as jm
 
 r, θ, φ = 1.5, π/4, 0.0
-jm.Internal.Config(Model="jrm33", CartesianIn=false, Cartesianto=false)
+jm.Internal.Config(Model="jrm33", CartesianIn=false, CartesianOut=false)
 ```
 
 ```@repl comparison
 Br, Bt, Bp = jm.Internal.Field(r, θ, φ);
 B_py = pyconvert(Vector{Float64}, [Br[0], Bt[0], Bp[0]])
 model = JRM33(degree=13)
-B = model(r, θ, φ)
-@assert B_py ≈ B
-@b $model($r, $θ, $φ), jm.Internal.Field($r, $θ, $φ)
+p = SphericalPoint(S3RH, r, θ, φ)
+B = model(p)
+@assert B_py ≈ Vector(B)
+@b $model($p), jm.Internal.Field($r, $θ, $φ)
 ```
 
 ## API Reference

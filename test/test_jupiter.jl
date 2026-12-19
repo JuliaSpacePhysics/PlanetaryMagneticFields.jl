@@ -56,8 +56,8 @@ end
 
     # At the same truncation (degree 10), fields should be similar but not identical
     r, θ, φ = 2.0, π / 3, π / 4
-    B_jrm09 = jrm09(r, θ, φ)
-    B_jrm33 = jrm33(r, θ, φ)
+    B_jrm09 = jrm09(SphericalPoint(S3RH, r, θ, φ))
+    B_jrm33 = jrm33(SphericalPoint(S3RH, r, θ, φ))
 
     # Magnitudes should be similar (within ~20%)
     @test norm(B_jrm09) ≈ norm(B_jrm33) rtol = 0.01

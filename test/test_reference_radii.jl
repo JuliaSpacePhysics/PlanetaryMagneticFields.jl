@@ -10,5 +10,5 @@
         ("cain2003", 3543.5, 2.4, 3.1, [673.7602096891028, -699.8869082076258, 242.32527907245196]),
     ]
     model = load_model(name)
-    @test model(r / model.radius, θ, φ) ≈ expected rtol = 1.0e-12
+    @test Vector(model(SphericalPoint(frame(model), r / model.radius, θ, φ))) ≈ expected rtol = 1.0e-12
 end

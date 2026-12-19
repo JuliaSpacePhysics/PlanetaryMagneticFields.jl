@@ -1,7 +1,6 @@
 using PlanetaryMagneticFields
 using Test
 using Aqua
-using Unitful
 
 @testset "Code quality (Aqua.jl)" begin
     Aqua.test_all(PlanetaryMagneticFields)
@@ -10,9 +9,8 @@ end
 @testset "quick test" begin
     model = JRM33(degree = 13)
     r, θ, φ = 8, π / 2, 0.0
-    B = model(r, θ, φ)
+    B = Vector(model(SphericalPoint(S3RH, r, θ, φ)))
     @test B ≈ [-250.03964154, 779.36280353, -48.0067748]
-    @test model(8 * 71492.0u"km", θ, φ) ≈ [-250.03964154, 779.36280353, -48.0067748]
 end
 
 @testset "Public API" begin

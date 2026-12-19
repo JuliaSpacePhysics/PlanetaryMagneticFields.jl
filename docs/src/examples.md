@@ -12,8 +12,8 @@ using Unitful
 model = JRM09()
 r_km = 107238.0u"km"  # 1.5 RJ in km
 θ, φ = π/4, 0.0
-@assert model(r_km, θ, φ) == model(1.5, θ, φ)
-model(r_km, θ, φ)
+r = ustrip(u"km", r_km) / model.radius
+model(SphericalPoint(S3RH, r, θ, φ))
 ```
 
 ### Computing on multiple positions
@@ -22,6 +22,7 @@ model(r_km, θ, φ)
 using PlanetaryMagneticFields
 
 model = JRM09()
+B_sph = at(model; from = (S3RH, Spherical))
 
 # Evaluate at different positions
 positions = [
@@ -29,7 +30,7 @@ positions = [
     (2.0, π/2, 0.0),      # Equator, 2 RJ
     (1.0, π/4, π/2),      # 45° colatitude, 90° longitude
 ]
-B = model.(positions)
+B = B_sph.(positions)
 ```
 
 ### Computing on a Grid
@@ -50,10 +51,10 @@ println("Br range: $(minimum(Br)) to $(maximum(Br)) nT")
 # Cartesian input and output
 model = JRM09()
 x, y, z = 1.0, 0.5, 0.5  # In Jupiter radii
-B = model(x, y, z; from=:cartesian) # by default, output format follows input format
+B = model(S3RH(x, y, z)) # by default, output format follows input format
 
 # Cartesian input, spherical output
-model(x, y, z; from=:cartesian, to=:spherical)
+model(S3RH(x, y, z); to = Spherical)
 ```
 
 ## Visualization
@@ -133,26 +134,25 @@ end
 `du/ds = ±B̂(u)` along arc length. 
 
 This reproduces the JRM33 panel of [JupiterMag's `PlotRhoZ` example](https://github.com/mattkjames7/JupiterMag#331-plotting):
-8 field lines starting on the surface in the noon meridian (φ=0), traced both
+8 field lines starting on the surface in the System III prime meridian (φ=0), traced both
 directions to give closed footpoint-to-footpoint loops, then projected into the
 `ρ`–`z` plane where `ρ = √(x² + y²)`.
 
 ```@example plotting
 using OrdinaryDiffEqTsit5                     # any SciML solver works
-using PlanetaryMagneticFields: PlanetFrame    # for the Cartesian-input frame
 
 model = JRM33()
 
 n = 8
 # Surface starts at φ = 0, southern-hemisphere colatitudes 145°…157.5°
 colats = deg2rad.(180 .- range(22.5, 35, length = n))
-starts = [[sin(θ), 0.0, cos(θ)] for θ in colats]
+starts = [SphericalPoint(S3RH, 1.0, θ, 0.0) for θ in colats]
 
-options = (; from = (PlanetFrame(), Cartesian3()), r0 = 0.95, rlim = 20.0, maxs = 80.0, dtmax = 0.05)
+options = (; rmin = 0.95, rmax = 20.0, maxs = 80.0, dtmax = 0.05)
 
 lines = map(starts) do pos
-    fwd = trace(pos, nothing, Tsit5(); model, dir =  1, options...)
-    bwd = trace(pos, nothing, Tsit5(); model, dir = -1, options...)
+    fwd = trace(pos, Tsit5(); model, dir =  1, options...)
+    bwd = trace(pos, Tsit5(); model, dir = -1, options...)
     vcat(reverse(bwd.u), fwd.u)
 end
 
@@ -171,7 +171,7 @@ fig
 `trace` keywords used above:
 
 - `dir = ±1` — parallel / anti-parallel to **B**
-- `r0`, `rlim` — inner / outer termination radii in planetary radii
+- `rmin`, `rmax` — inner / outer termination radii in planetary radii
 - `maxs` — maximum arc length (cuts off lines that wander)
 
 ### Different Field Components

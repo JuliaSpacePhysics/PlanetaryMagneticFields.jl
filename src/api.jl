@@ -4,20 +4,14 @@
 Load a magnetic field model by a case-insensitive name from [`available_models`](@ref).
 `degree` and `order` truncate the expansion.
 
-# Notes
-Input positions are assumed to be in planetary radii by default. Use Unitful for physical units.
+Positions are in units of `model.radius` (km) and carry a frame, `frame(model)` for
+positions already in the model's axes.
 
-# Returns
-A callable object that can be invoked as `model(r, θ, φ; kwargs...)`
-
-# Examples
 ```julia
-# Load by unique model name
-model = load_model(:JRM33; degree=13)
-B = model(1.5, π/4, 0.0)  # Returns [B_r, B_θ, B_φ] in nT
-
-# Cartesian input and output
-B = model(1.0, 0.0, 0.5; from=:cartesian, to=:cartesian)  # Returns [B_x, B_y, B_z] in nT
+model = load_model("jrm33"; degree = 13)
+model(SphericalPoint(S3RH, 1.5, π/4, 0.0))      # (Bᵣ, Bθ, Bφ) in nT
+model(S3RH(1.0, 0.0, 0.5))                      # (Bx, By, Bz) in nT
+model(S3RH(1.0, 0.0, 0.5); to = Spherical)
 ```
 """
 function load_model(model; degree = nothing, order = nothing, use_cache = false)
@@ -26,7 +20,7 @@ function load_model(model; degree = nothing, order = nothing, use_cache = false)
         throw(ArgumentError("Unknown model: $model. See `available_models()`."))
     end
     coeffs = load_coefficients(_coeffs_path(string(body), name * ".dat"); use_cache)
-    return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, frame = PlanetFrame(), degree, order)
+    return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, BODIES[body].frame, degree, order)
 end
 
 """

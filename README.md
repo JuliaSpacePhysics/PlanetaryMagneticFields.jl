@@ -20,13 +20,19 @@ model = JRM33(degree=13)
 
 # Evaluate the field at a position (1.5 Jupiter radii, 45° colatitude, 0° longitude)
 r, θ, φ = 1.5, π/4, 0.0
-B = model(r, θ, φ)  # Returns [B_r, B_θ, B_φ] in nanoTesla
+B = model(SphericalPoint(S3RH, r, θ, φ))  # [B_r, B_θ, B_φ] in nT
+
+# Or bind the input convention once for repeated calls
+B_sph = at(model; from = (S3RH, Spherical))
+B_sph(r, θ, φ)
+positions = [(r, θ, φ), (2.0, π/2, 0.0)]
+B = B_sph.(positions)
 
 # Time-Varying Models (i.e. IGRF for Earth)
 using Dates
 
 model = IGRF()
-model(r, θ, φ, DateTime(2020))
+model(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
 ```
 
 ## Features

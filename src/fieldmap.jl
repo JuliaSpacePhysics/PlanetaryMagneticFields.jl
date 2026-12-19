@@ -2,12 +2,13 @@
     LazyFieldMap{T,M,R,Θ,Φ} <: AbstractMatrix{T}
 
 Lazy `(nlon, nlat)` grid of magnetic field vectors at radial distance `r`.
-Each `field[i, j]` calls `model(r, θs[j], φs[i]; from = :spherical, to = :spherical)`
+Each `field[i, j]` evaluates `model` at `SphericalPoint(frame(model), r, θs[j], φs[i])`
 on access, so broadcasting a projection (`getindex.(field, 1)`, `norm.(field)`)
-materializes only the requested scalar array — no intermediate `Matrix{SVector{3}}`.
+materializes only the requested scalar array — no intermediate matrix of vectors.
 
 # Properties
-- `model`, `r`, `θs`, `φs`: stored fields (radians).
+- `model`: the model bound to its spherical coordinates with [`at`](@ref).
+- `r`, `θs`, `φs`: grid coordinates (radians).
 - `lons`, `lats`: derived axes in degrees, suitable for plotting:
   `lons = range(-180, 180, length = nlon)`, `lats = range(-90, 90, length = nlat)`.
 """
@@ -34,12 +35,12 @@ end
 Base.size(m::LazyFieldMap) = (length(m.φs), length(m.θs))
 Base.IndexStyle(::Type{<:LazyFieldMap}) = IndexCartesian()
 @inline Base.getindex(m::LazyFieldMap, i::Int, j::Int) =
-    @inbounds m.model(m.r, m.θs[j], m.φs[i]; from = :spherical, to = :spherical)
+    @inbounds m.model(m.r, m.θs[j], m.φs[i])
 
 function fieldmap(model; r = 1.0, nlat = 180, nlon = 360)
     # Latitude spans -90 to 90 (south to north); θ = colatitude = π/2 - lat.
     # Longitude spans -180 to 180; sin/cos are 2π-periodic so no wrap needed.
     θs = range(π, 0, length = nlat)
     φs = deg2rad.(range(-180, 180, length = nlon))
-    return LazyFieldMap(model, r, θs, φs)
+    return LazyFieldMap(at(model; from = (frame(model), Spherical)), r, θs, φs)
 end

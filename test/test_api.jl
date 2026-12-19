@@ -15,11 +15,12 @@ using LinearAlgebra
     # Test convenience accessor functions
     model_jrm33 = JRM33(degree = 13)
     @test model_jrm33.degree == 13
+    @test frame(model_jrm33) === S3RH
+    @test_throws MethodError JRM33(frame = SaturnFixed)
 end
 
 @testset "callable model" begin
-    using Unitful
-    using PlanetaryMagneticFields: sph2car
+    using GeoCotrans: sph2car
     model = JRM09()
 
     # Position at 1.5 RJ
@@ -27,11 +28,16 @@ end
     θ, φ = π / 4, 0.0
 
     # Evaluate in planetary radii
-    B_RJ = model(r_RJ, θ, φ)
-    r_km = r_RJ * 71492.0u"km"  # Jupiter radius
-    @test B_RJ == model(r_km, θ, φ)
-    𝐫 = [r_km * sin(θ) * cos(φ), r_km * sin(θ) * sin(φ), r_km * cos(θ)]
-    @test model(𝐫...) ≈ sph2car(B_RJ, [r_RJ, θ, φ])
+    B_RJ = model(SphericalPoint(S3RH, r_RJ, θ, φ))
+    @test B_RJ == model((r_RJ, θ, φ); from = (S3RH, Spherical))
+    B_sph = at(model; from = (S3RH, Spherical))
+    @test B_sph(r_RJ, θ, φ) == B_RJ
+    @test_throws Union{MethodError, ArgumentError} model(SphericalPoint(SaturnFixed, r_RJ, θ, φ))
+    @test B_sph.([[r_RJ, θ, φ], [2.0, π / 2, 0.0]]) == [B_RJ, model(SphericalPoint(S3RH, 2.0, π / 2, 0.0))]
+
+    𝐫 = S3RH(sph2car(r_RJ, θ, φ))
+    @test Vector(model(𝐫)) ≈ sph2car(B_RJ, [r_RJ, θ, φ])
+    @test model(𝐫; to = Spherical) ≈ B_RJ
 end
 
 @testset "available_models" begin
@@ -60,10 +66,9 @@ end
     for (planet, model_name) in test_models
         @test model_name in available_models(planet)
         model = load_model(model_name)
-        @test isa(model, SphericalHarmonicModel)
 
         # Test that we can evaluate the field
-        B = model(1.0, π / 4, 0.0)
+        B = model(SphericalPoint(frame(model), 1.0, π / 4, 0.0))
         @test length(B) == 3
         @test all(isfinite, B)
     end
@@ -78,4 +83,5 @@ end
     Br = getindex.(field_map, 1)
     @test maximum(Br) < 2.0e6
     @test minimum(Br) > -2.0e6
+    @test field_map[3, 5] == model(SphericalPoint(S3RH, 1.0, field_map.θs[5], field_map.φs[3]))
 end

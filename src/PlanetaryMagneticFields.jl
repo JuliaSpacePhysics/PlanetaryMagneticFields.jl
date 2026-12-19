@@ -3,9 +3,8 @@ module PlanetaryMagneticFields
 using LinearAlgebra
 using TOML
 using Dates
-using GeoCotrans: Cartesian3, Spherical, sph2car, AbstractReferenceFrame, IGRF
-using GeoCotrans: GaussCoefficients
-import GeoCotrans: SphericalHarmonicModel, getcsys, trace
+using GeoCotrans: Frame, GEO, SphericalPoint, Cartesian3, Spherical, frame
+using GeoCotrans: GaussCoefficients, SphericalHarmonicModel, IGRF, at, trace
 
 include("planets.jl")
 include("data.jl")
@@ -17,7 +16,8 @@ export load_model, available_models, model_info, fieldmap
 export trace
 
 export JRM09, JRM33, IGRF
-export getcsys, Cartesian3, Spherical
+export GEO, S3RH, MercuryFixed, MarsFixed, SaturnFixed, ULS, NLS, GanymedeFixed
+export SphericalPoint, Cartesian3, Spherical, frame, at
 
 export plot_fieldmap, plot_fieldmap!, plot_models
 
