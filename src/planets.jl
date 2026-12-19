@@ -1,8 +1,7 @@
-# Planet definitions with mean radii in km
-# Sources: NASA planetary fact sheets
+# Reference radii in km: the distance unit of each body's models
 const Mercury = Planet(:mercury, 2439.7)
 const Earth = Planet(:earth, 6371.2)
-const Mars = Planet(:mars, 3389.5)
+const Mars = Planet(:mars, 3393.5)
 const Jupiter = Planet(:jupiter, 71492.0)
 const Saturn = Planet(:saturn, 60268.0)
 const Uranus = Planet(:uranus, 25559.0)

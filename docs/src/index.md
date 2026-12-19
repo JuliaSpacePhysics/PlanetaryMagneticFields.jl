@@ -169,13 +169,15 @@ available_models(:ganymede)
 
 ## Physical Parameters
 
-The package uses the following mean radii for unit conversions:
+Positions are in units of `model.radius`, shared by all models of a body.
+Coefficients published for another radius are rescaled on load (checked for
+Jupiter and Mars).
 
-| Body | Mean Radius (km) |
+| Body | Reference Radius (km) |
 |------|------------------|
 | Mercury | 2,439.7 |
 | Earth | 6,371.2 |
-| Mars | 3,389.5 |
+| Mars | 3,393.5 |
 | Jupiter | 71,492.0 |
 | Saturn | 60,268.0 |
 | Uranus | 25,559.0 |
@@ -192,7 +194,7 @@ V(r,θ,φ) = a \sum_{n=1}^{N} \sum_{m=0}^{n} \left(\frac{a}{r}\right)^{n+1}
 ```
 
 where:
-- `a` is the planetary radius
+- `a` is the reference radius `model.radius`
 - `g_n^m, h_n^m` are the Gauss coefficients (Schmidt semi-normalized)
 - `P_n^m` are the associated Legendre polynomials (Schmidt semi-normalized)
 - `(r,θ,φ)` are spherical coordinates

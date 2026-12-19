@@ -23,8 +23,10 @@ function load_coefficients(filepath; use_cache = false)
     # Storage: (n, m) -> (g, h)
     coeffs_dict = Dict{Tuple{Int, Int}, Tuple{Float64, Float64}}()
 
+    rscale = 1.0
     open(filepath, "r") do file
         for line in eachline(file)
+            startswith(line, "#Rscale") && (rscale = parse(Float64, split(line)[2]))
             (isempty(line) || startswith(line, '#')) && continue
             parts = split(line)
             coeff_type = parts[1]  # 'g' or 'h'
@@ -53,8 +55,10 @@ function load_coefficients(filepath; use_cache = false)
     h_matrix = zeros(Float64, degree + 1, order + 1)
 
     for ((n, m), (g, h)) in coeffs_dict
-        g_matrix[n + 1, m + 1] = g
-        h_matrix[n + 1, m + 1] = h
+        # `#Rscale` = body radius / published radius; degree n decays as r^(-n-2).
+        scale = rscale^(-n - 2)
+        g_matrix[n + 1, m + 1] = g * scale
+        h_matrix[n + 1, m + 1] = h * scale
     end
 
     result = GaussCoefficients(g_matrix, h_matrix)

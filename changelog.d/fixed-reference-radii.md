@@ -1,0 +1,1 @@
+- Corrected the fields of O4, O6, SHA, U17EV, V117EV, VIP4, VIT4 and all Mars models, which were evaluated with the wrong reference radius. The Mars radius is now 3393.5 km (was 3389.5 km). Recompute results obtained with these models.

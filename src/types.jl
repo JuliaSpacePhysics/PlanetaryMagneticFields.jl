@@ -1,6 +1,6 @@
 struct Planet
     name::Symbol
-    radius::Float64  # Mean radius in km
+    radius::Float64  # Reference radius in km
 end
 
 struct PlanetFrame <: AbstractReferenceFrame end

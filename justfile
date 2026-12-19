@@ -5,8 +5,8 @@ pmf := "AnkitBarik/planetMagFields"
 pmf_models := "mercury/wardinski2019 saturn/cassini11+"
 # planetMagFields files duplicating libinternalfield models (some in other units or normalization).
 pmf_dupes := "earth_igrf14 ganymede_kivelson2002 jupiter_jrm09 jupiter_jrm33 jupiter_vip4 mercury_anderson2012 mercury_thebault2018 neptune_connerney1991 neptune_holme1996 saturn_cassini11 saturn_cassinisoi uranus_connerney1987 uranus_herbert2009 uranus_holme1996"
-# Local files ahead of libinternalfield (IGRF-14); kept as-is by check and sync.
-pinned := "earth/igrf2020.dat earth/igrf2025.dat"
+# Local files kept as-is by check and sync: ahead of libinternalfield (IGRF-14)
+pinned := "earth/igrf2020.dat earth/igrf2025.dat mars/cain2003.dat"
 
 # Report differences between upstream coefficients and data/coeffs
 check: (_sync "check")
