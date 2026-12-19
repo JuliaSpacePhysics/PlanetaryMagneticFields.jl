@@ -8,7 +8,7 @@ using Unitful
 end
 
 @testset "quick test" begin
-    model = JRM33(max_degree = 13)
+    model = JRM33(degree = 13)
     r, θ, φ = 8, π / 2, 0.0
     B = model(r, θ, φ)
     @test B ≈ [-250.03964154, 779.36280353, -48.0067748]

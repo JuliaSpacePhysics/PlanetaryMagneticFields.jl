@@ -33,10 +33,10 @@ Pkg.add("PlanetaryMagneticFields")
 using PlanetaryMagneticFields
 
 # Load a Jupiter magnetic field model by unique name
-model = load_model(:JRM33; max_degree=13)
+model = load_model(:JRM33; degree=13)
 
 # Or use the convenience accessor
-model = JRM33(max_degree=13)
+model = JRM33(degree=13)
 
 # Evaluate the field at a position (in planetary radii)
 # Position: 1.5 RJ, 45° colatitude, 0° longitude
@@ -223,7 +223,7 @@ jm.Internal.Config(Model="jrm33", CartesianIn=false, Cartesianto=false)
 ```@repl comparison
 Br, Bt, Bp = jm.Internal.Field(r, θ, φ);
 B_py = pyconvert(Vector{Float64}, [Br[0], Bt[0], Bp[0]])
-model = JRM33(max_degree=13)
+model = JRM33(degree=13)
 B = model(r, θ, φ)
 @assert B_py ≈ B
 @b $model($r, $θ, $φ), jm.Internal.Field($r, $θ, $φ)

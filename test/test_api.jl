@@ -9,12 +9,12 @@ using LinearAlgebra
     @test model_sym.radius == 71492.0
 
     # Test with keyword arguments
-    model_truncated = load_model("jrm33"; max_degree = 13)
-    @test degree(model_truncated) == 13
+    model_truncated = load_model("jrm33"; degree = 13)
+    @test model_truncated.degree == 13
 
     # Test convenience accessor functions
-    model_jrm33 = JRM33(max_degree = 13)
-    @test degree(model_jrm33) == 13
+    model_jrm33 = JRM33(degree = 13)
+    @test model_jrm33.degree == 13
 end
 
 @testset "callable model" begin
@@ -61,8 +61,6 @@ end
         @test model_name in available_models(planet)
         model = load_model(model_name)
         @test isa(model, SphericalHarmonicModel)
-
-        degree(model) != order(model) && @info model
 
         # Test that we can evaluate the field
         B = model(1.0, π / 4, 0.0)

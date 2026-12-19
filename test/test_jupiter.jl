@@ -7,17 +7,17 @@ using LinearAlgebra
     jrm09 = PlanetaryMagneticFields.load_model("jrm09")
     @test jrm09.radius == 71492.0
     @test uppercase(jrm09.name) == "JRM09"
-    @test degree(jrm09) == 20
-    @test order(jrm09) == 20
+    @test jrm09.degree == 20
+    @test jrm09.order == 20
 
     # Test JRM33 loading with truncation
-    jrm33_13 = PlanetaryMagneticFields.load_model("jrm33", max_degree = 13)
-    @test degree(jrm33_13) == 13
-    @test order(jrm33_13) == 13
+    jrm33_13 = PlanetaryMagneticFields.load_model("jrm33", degree = 13)
+    @test jrm33_13.degree == 13
+    @test jrm33_13.order == 13
 
     # Test full JRM33
     jrm33_full = PlanetaryMagneticFields.load_model("jrm33")
-    @test degree(jrm33_full) == 30
+    @test jrm33_full.degree == 30
 end
 
 @testset "Coefficient access" begin
@@ -52,7 +52,7 @@ end
 
 @testset "JRM33 vs JRM09 comparison" begin
     jrm09 = PlanetaryMagneticFields.load_model("jrm09")
-    jrm33 = PlanetaryMagneticFields.load_model("jrm33", max_degree = 10)
+    jrm33 = PlanetaryMagneticFields.load_model("jrm33", degree = 10)
 
     # At the same truncation (degree 10), fields should be similar but not identical
     r, θ, φ = 2.0, π / 3, π / 4

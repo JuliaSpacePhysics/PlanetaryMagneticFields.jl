@@ -17,7 +17,6 @@ export load_model, available_models, model_info, fieldmap
 export trace
 
 export JRM09, JRM33, IGRF
-export degree, order
 export getcsys, Cartesian3, Spherical
 
 export plot_fieldmap, plot_fieldmap!, plot_models

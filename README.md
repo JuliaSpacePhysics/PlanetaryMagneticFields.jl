@@ -14,9 +14,9 @@ using PlanetaryMagneticFields
 
 models = available_models()
 # Load a Jupiter magnetic field model by unique name
-model = load_model(:JRM33; max_degree=13)
+model = load_model(:JRM33; degree=13)
 # Or use the convenience accessor
-model = JRM33(max_degree=13)
+model = JRM33(degree=13)
 
 # Evaluate the field at a position (1.5 Jupiter radii, 45° colatitude, 0° longitude)
 r, θ, φ = 1.5, π/4, 0.0
