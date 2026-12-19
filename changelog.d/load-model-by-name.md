@@ -1,0 +1,1 @@
+- **Breaking**: Replace `load_model(body, name)` with `load_model(name)`. Every name from `available_models()` works. Use `available_models(body)` to filter by body.

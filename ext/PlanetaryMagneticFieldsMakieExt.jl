@@ -79,7 +79,7 @@ function default_models()
     ]
 
     return map(default_mappings) do (planet, model_name)
-        planet => load_model(planet, model_name)
+        planet => load_model(model_name)
     end
 end
 

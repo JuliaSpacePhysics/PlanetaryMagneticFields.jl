@@ -9,7 +9,7 @@ using LinearAlgebra
     @test model_sym.radius == 71492.0
 
     # Test with keyword arguments
-    model_truncated = load_model(:jupiter, "jrm33"; max_degree = 13)
+    model_truncated = load_model("jrm33"; max_degree = 13)
     @test degree(model_truncated) == 13
 
     # Test convenience accessor functions
@@ -39,19 +39,13 @@ end
     @test "jrm09" in models
     @test "jrm33" in models
 
-    models = available_models()
-    @test length(models) == length(unique(models))
+    @test all(name -> load_model(name).name == name, available_models())
+    @test load_model("VIP4").name == "vip4"
+    @test_throws ArgumentError available_models(:unknown)
+    @test_throws ArgumentError load_model("unknown")
 end
 
 @testset "all planets" begin
-    # Test that all planets are supported
-    planets = [:mercury, :earth, :mars, :jupiter, :saturn, :uranus, :neptune, :ganymede]
-    for planet in planets
-        models = available_models(planet)
-        @test length(models) > 0
-    end
-
-    # Test loading a model for each planet
     test_models = [
         (:mercury, "anderson2012"),
         (:earth, "igrf2020"),
@@ -64,7 +58,8 @@ end
     ]
 
     for (planet, model_name) in test_models
-        model = load_model(planet, model_name)
+        @test model_name in available_models(planet)
+        model = load_model(model_name)
         @test isa(model, SphericalHarmonicModel)
 
         degree(model) != order(model) && @info model

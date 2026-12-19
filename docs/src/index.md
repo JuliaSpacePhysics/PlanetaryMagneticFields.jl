@@ -101,10 +101,9 @@ available_models()
 ### Loading Models for Any Planet
 
 ```@example quick_start
-# Load a model by planet and model name
-earth_model = load_model(:earth, "igrf2020")
-saturn_model = load_model(:saturn, "cassini11")
-neptune_model = load_model(:neptune, "gsfco8")
+earth_model = load_model("igrf2020")
+saturn_model = load_model("cassini11")
+neptune_model = load_model("gsfco8")
 
 # Evaluate at the surface
 earth_model(1.0, π/4, 0.0)

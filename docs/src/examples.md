@@ -69,7 +69,7 @@ using PlanetaryMagneticFields
 Various map projections are supported via PROJ strings:
 
 ```@example plotting
-model = load_model(:earth, "igrf2020")
+model = load_model("igrf2020")
 
 let fig = Figure(size=(1200, 400))
     sf1 = plot_fieldmap(fig[1, 1], model; axis=(; title="Mollweide"), dest="+proj=moll")
@@ -109,9 +109,7 @@ planets = [
     (:Uranus, "AH5"),
     (:Neptune, "GSFCO8"),
 ]
-models = map(planets) do (planet, model_name)
-    load_model(planet, model_name)
-end
+models = load_model.(last.(planets))
 ```
 
 ```@example plotting
@@ -184,7 +182,7 @@ Plot different components of the magnetic field:
 ```@example plotting
 using LinearAlgebra: norm
 
-model = load_model(:jupiter, "jrm09")
+model = load_model("jrm09")
 let fig = Figure(; size=(600, 300))
     # Radial component
     plot_fieldmap(fig[1, 1], model; idx=1)

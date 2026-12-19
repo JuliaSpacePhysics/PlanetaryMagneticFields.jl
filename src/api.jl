@@ -1,25 +1,8 @@
-# Global registry mapping model names to (planet, model_string)
-const MODEL_REGISTRY = Dict{Symbol,Tuple{Symbol,String}}(
-    :JRM09 => (:jupiter, "jrm09"),
-    :JRM33 => (:jupiter, "jrm33"),
-)
-
 """
-    load_model(model; kwargs...)
-    load_model(planet, model; kwargs...)
+    load_model(name; kwargs...)
 
-Load and create a magnetic field model.
-
-# Single-argument form (by unique model name)
-Load a model by its unique name (e.g., `:JRM33`, `:JRM09`).
-
-# Two-argument form (by planet and model)
-Load a model by specifying both planet and model name.
-
-# Arguments
-- `model`: Unique model identifier (e.g., `:JRM33`, `:JRM09`)
-- `planet`: Planet identifier (e.g., :jupiter, :saturn, :earth)
-- `max_degree`: Maximum degree to use (truncates model if specified)
+Load a magnetic field model by a case-insensitive name from [`available_models`](@ref).
+`max_degree` and `order` truncate the expansion.
 
 # Notes
 Input positions are assumed to be in planetary radii by default. Use Unitful for physical units.
@@ -33,29 +16,17 @@ A callable object that can be invoked as `model(r, θ, φ; kwargs...)`
 model = load_model(:JRM33; max_degree=13)
 B = model(1.5, π/4, 0.0)  # Returns [B_r, B_θ, B_φ] in nT
 
-# Load by planet and model name
-model = load_model(:jupiter, "jrm09")
-B = model(1.5, π/4, 0.0)
-
 # Cartesian input and output
 B = model(1.0, 0.0, 0.5; from=:cartesian, to=:cartesian)  # Returns [B_x, B_y, B_z] in nT
 ```
 """
-function load_model(name; kw...)
-    # Look up planet and model string from registry
-    key = name isa String ? Symbol(uppercase(name)) : name
-    if !haskey(MODEL_REGISTRY, key)
-        error("Unknown model: $name. Available models: $(keys(MODEL_REGISTRY))")
+function load_model(model; max_degree = nothing, order = nothing, use_cache = false)
+    name = lowercase(String(model))
+    body = get(MODEL_BODIES, name) do
+        throw(ArgumentError("Unknown model: $model. See `available_models()`."))
     end
-    planet, model_str = MODEL_REGISTRY[key]
-    return load_model(planet, model_str; kw...)
-end
-
-function load_model(body, model; max_degree = nothing, use_cache = false, kw...)
-    key = _body(body)
-    path = pkgdir(@__MODULE__, "data", "coeffs", string(key), lowercase(model) * ".dat")
-    coeffs = load_coefficients(path; use_cache)
-    return SphericalHarmonicModel(model, coeffs; BODIES[key].radius, frame = PlanetFrame(), degree = max_degree, kw...)
+    coeffs = load_coefficients(_coeffs_path(string(body), name * ".dat"); use_cache)
+    return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, frame = PlanetFrame(), degree = max_degree, order)
 end
 
 degree(m::SphericalHarmonicModel) = m.degree
@@ -72,7 +43,7 @@ computed on access. Project components by broadcasting; recover axes via
 
 # Example
 ```julia
-model = load_model(:jupiter, "jrm09")
+model = load_model("jrm09")
 field = fieldmap(model; r=1.0)
 Br = getindex.(field, 1)        # radial component
 B  = norm.(field)               # magnitude
@@ -133,7 +104,7 @@ using PlanetaryMagneticFields
 
 fig = Figure()
 ax = GeoAxis(fig[1,1]; dest="+proj=moll")
-model = load_model(:jupiter, "jrm09")
+model = load_model("jrm09")
 sf = plot_fieldmap!(ax, model; r=1.0)
 Colorbar(fig[1,2], sf; label="Br [nT]")
 fig
@@ -155,7 +126,7 @@ Create a complete figure with a magnetic field map.
 using CairoMakie, GeoMakie
 using PlanetaryMagneticFields
 
-model = load_model(:jupiter, "jrm09")
+model = load_model("jrm09")
 plot_fieldmap(model; r=1.0, title="Jupiter JRM09")
 ```
 """
