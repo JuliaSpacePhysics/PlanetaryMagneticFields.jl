@@ -52,17 +52,34 @@ B_sph = model(S3RH(1.0, 0.0, 0.5); to = Spherical)  # [B_r, B_θ, B_φ]
 
 ## Coordinate Systems
 
-PlanetaryMagneticFields.jl currently supports two coordinate systems:
+A frame specifies the axes. Spherical and Cartesian coordinates are two ways
+to express a position in those axes. Calling a frame on three numbers tags Cartesian coordinates.
+
+For Jupiter, `S3RH` denotes [right-handed System III (1965)](https://github.com/rjwilson-LASP/PSH).
+The [earlier models](https://ntrs.nasa.gov/citations/19810019490) use the same convention.
+
+```@example quick_start
+λwest = 90.0
+p = SphericalPoint(S3RH, 1.5, π/4, mod2pi(-deg2rad(λwest)))
+[model(p) for model in (JRM33(degree = 13), load_model("VIP4"))]
+```
+
+For other bodies, check `frame(model)` and its definition in the
+[API Reference](@ref) first. 
+Two differ from the SPICE body-fixed frames:
+
+- Uranus (`ULS`): the pole is opposite to `IAU_URANUS`, so latitudes change sign.
+- Neptune (`NLS`): longitudes are offset from `IAU_NEPTUNE`.
 
 ### Spherical Coordinates
 
 - `r`: Radial distance from planet center (in planetary radii)
-- `θ`: Colatitude in radians [0, π] (0 at north pole, π at south pole)
+- `θ`: Colatitude in radians [0, π] (0 along the frame's +z axis)
 - `φ`: East longitude in radians [0, 2π]
 
 ### Cartesian Coordinates
 
-- `x`, `y`, `z`: Right-handed system with z-axis toward north pole
+- `x`, `y`, `z`: Right-handed axes of the frame
 - x-axis points to (θ=π/2, φ=0)
 - y-axis points to (θ=π/2, φ=π/2)
 
@@ -121,7 +138,7 @@ available_models(:Mercury)
 available_models(:Earth)
 ```
 
-The IGRF (International Geomagnetic Reference Field) models span from 1900 to 2025.
+The static Earth coefficient files (`"igrf1900"`–`"igrf2025"`) are single-epoch snapshots; for time-varying evaluation use `IGRF()`.
 
 ### Mars
 

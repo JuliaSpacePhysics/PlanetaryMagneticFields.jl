@@ -35,11 +35,15 @@ model = IGRF()
 model(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
 ```
 
-## Features
+## Choosing a frame
 
-- 🪐 **Multi-planetary support**: General type system and framework for magnetic field models
-  - [x] Available astronomical objects: Jupiter, Earth, Saturn, Mercury, Mars, Ganymede
-    - [ ] Jupiter current sheet model
+Use `S3RH` for Jupiter (right-handed System III, 1965, east longitude) and `GEO`
+for Earth. The other body-fixed frames are `MercuryFixed`, `MarsFixed`,
+`SaturnFixed`, `ULS` (Uranus), `NLS` (Neptune) and `GanymedeFixed`.
+
+`available_models(:jupiter)` lists the names accepted by `load_model`.
+For coordinates already in the model's frame, use `frame(model)` and divide distances in km by `model.radius`. 
+See [coordinate conventions](docs/src/index.md#coordinate-systems) before using spacecraft data.
 
 ## Elsewhere
 
