@@ -71,7 +71,7 @@ end
 
 @testset "fieldmap" begin
     model = JRM09()
-    field_map = fieldmap(model, 1.0)
+    field_map = fieldmap(model; r = 1.0)
     @test size(field_map) == (360, 180)
     @test field_map.lons == range(-180, 180, length = 360)
     @test hasproperty(field_map, :lats)

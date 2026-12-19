@@ -10,7 +10,7 @@ import GeoCotrans: SphericalHarmonicModel, getcsys, trace
 include("planets.jl")
 include("data.jl")
 include("coefficients.jl")
-include("spherical_harmonics.jl")
+include("fieldmap.jl")
 include("api.jl")
 
 export load_model, available_models, model_info, fieldmap

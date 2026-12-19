@@ -30,8 +30,7 @@ function load_model(model; degree = nothing, order = nothing, use_cache = false)
 end
 
 """
-    fieldmap(model, r, nlat, nlon)
-    fieldmap(model, r = 1.0; nlat = 180, nlon = 360)
+    fieldmap(model; r = 1.0, nlat = 180, nlon = 360)
 
 Lazy magnetic-field grid at radial distance `r` [planetary radii]. Returns a
 [`LazyFieldMap`](@ref) of size `(nlon, nlat)` whose elements `[Bᵣ, Bθ, Bφ]` are

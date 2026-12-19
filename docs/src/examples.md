@@ -38,8 +38,7 @@ You can compute field values over a latitude-longitude grid:
 
 ```@example example
 # Compute field vectors at 1.5 planetary radii
-r = 1.5
-field = fieldmap(model, r; nlat=90, nlon=180)
+field = fieldmap(model; r=1.5, nlat=90, nlon=180)
 Br = getindex.(field, 1)
 # Field statistics
 println("Br range: $(minimum(Br)) to $(maximum(Br)) nT")
