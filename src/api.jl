@@ -1,9 +1,8 @@
 # Global registry mapping model names to (planet, model_string)
-const MODEL_REGISTRY = Dict{Symbol,Tuple{Planet,String}}(
-    :JRM09 => (Jupiter, "jrm09"),
-    :JRM33 => (Jupiter, "jrm33"),
+const MODEL_REGISTRY = Dict{Symbol,Tuple{Symbol,String}}(
+    :JRM09 => (:jupiter, "jrm09"),
+    :JRM33 => (:jupiter, "jrm33"),
 )
-const Celestial_bodies = (:jupiter, :mercury, :earth, :mars, :ganymede, :neptune, :uranus, :saturn)
 
 """
     load_model(model; kwargs...)
@@ -52,15 +51,15 @@ function load_model(name; kw...)
     return load_model(planet, model_str; kw...)
 end
 
-load_model(p, model; kw...) = _load_model(planet(p), model; kw...)
-
-const _pkgdir = pkgdir(@__MODULE__)
-
-function _load_model(p::Planet, model; max_degree=nothing, use_cache=false, kw...)
-    data_path = "$_pkgdir/data/coeffs/$(p.name)/$(lowercase(model)).dat"
-    coeffs = load_coefficients(data_path; use_cache)
-    return SphericalHarmonicModel(model, coeffs, p; degree=max_degree, kw...)
+function load_model(body, model; max_degree = nothing, use_cache = false, kw...)
+    key = _body(body)
+    path = pkgdir(@__MODULE__, "data", "coeffs", string(key), lowercase(model) * ".dat")
+    coeffs = load_coefficients(path; use_cache)
+    return SphericalHarmonicModel(model, coeffs; BODIES[key].radius, frame = PlanetFrame(), degree = max_degree, kw...)
 end
+
+degree(m::SphericalHarmonicModel) = m.degree
+order(m::SphericalHarmonicModel) = m.order
 
 """
     fieldmap(model, r, nlat, nlon)

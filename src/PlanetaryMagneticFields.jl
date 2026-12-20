@@ -7,7 +7,6 @@ using GeoCotrans: Cartesian3, Spherical, sph2car, AbstractReferenceFrame, IGRF
 using GeoCotrans: GaussCoefficients
 import GeoCotrans: SphericalHarmonicModel, getcsys, trace
 
-include("types.jl")
 include("planets.jl")
 include("data.jl")
 include("coefficients.jl")

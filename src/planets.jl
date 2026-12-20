@@ -1,28 +1,19 @@
-# Reference radii in km: the distance unit of each body's models
-const Mercury = Planet(:mercury, 2439.7)
-const Earth = Planet(:earth, 6371.2)
-const Mars = Planet(:mars, 3393.5)
-const Jupiter = Planet(:jupiter, 71492.0)
-const Saturn = Planet(:saturn, 60268.0)
-const Uranus = Planet(:uranus, 25559.0)
-const Neptune = Planet(:neptune, 24764.0)
-const Ganymede = Planet(:ganymede, 2634.1)
+struct PlanetFrame <: AbstractReferenceFrame end
 
-const PLANETS = Dict{Symbol, Planet}(
-    :mercury => Mercury,
-    :earth => Earth,
-    :mars => Mars,
-    :jupiter => Jupiter,
-    :saturn => Saturn,
-    :uranus => Uranus,
-    :neptune => Neptune,
-    :ganymede => Ganymede,
+# Reference radius (km) shared by all models of a body.
+const BODIES = (
+    jupiter = (; radius = 71492.0),
+    mercury = (; radius = 2439.7),
+    earth = (; radius = 6371.2),
+    mars = (; radius = 3393.5),
+    ganymede = (; radius = 2634.1),
+    neptune = (; radius = 24764.0),
+    uranus = (; radius = 25559.0),
+    saturn = (; radius = 60268.0),
 )
 
-function planet(s::Symbol)
-    key = Symbol(lowercase(string(s)))
-    haskey(PLANETS, key) || error("Unknown planet: $s. Available: $(keys(PLANETS))")
-    return PLANETS[key]
+function _body(body)
+    key = Symbol(lowercase(string(body)))
+    haskey(BODIES, key) || throw(ArgumentError("Unknown body: $body. Available: $(keys(BODIES))"))
+    return key
 end
-
-planet(p::Planet) = p

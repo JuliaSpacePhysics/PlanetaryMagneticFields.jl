@@ -6,13 +6,5 @@ function _available_models(path)
     return sort(models)
 end
 
-function available_models(body)
-    bsym = Symbol(lowercase(string(body)))
-    return if bsym in Celestial_bodies
-        _available_models(bsym)
-    else
-        error("Unsupported planet: $body. Currently supported: $Celestial_bodies")
-    end
-end
-
-available_models() = reduce(vcat, available_models(body) for body in Celestial_bodies)
+available_models(body) = _available_models(_body(body))
+available_models() = reduce(vcat, available_models(body) for body in keys(BODIES))
