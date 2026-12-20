@@ -40,26 +40,15 @@ function fieldmap end
 """
     available_models([body])
 
-List all available models, optionally specified by a given astronomical `body`.
-
-# Example
-```julia
-available_models()
-available_models(:jupiter)
-```
+Names of all models, or of those for `body` (e.g. `:jupiter`).
 """
 function available_models end
 
 """
     model_info(model)
 
-Get detailed information about a magnetic field model.
-
-# Example
-```julia
-info = model_info("jrm09")
-println(info["description"])
-```
+Metadata of a model (description, reference, DOI, ...), e.g. `model_info("jrm09")`.
+Only available for JRM09 and JRM33.
 """
 function model_info end
 
@@ -74,8 +63,6 @@ for f in [:JRM09, :JRM33]
     @eval $f(; kwargs...) = load_model($(QuoteNode(f)); use_cache=true, kwargs...)
     @eval export $f
 end
-
-
 
 """
     plot_fieldmap!(ax, model[, t]; idx = 1, kwargs...)
@@ -107,17 +94,7 @@ function plot_fieldmap end
 """
     plot_models(; r=1.0, models=nothing, projection="+proj=moll", kwargs...)
 
-Create a figure showing magnetic field maps of all available planets.
-`models` are models or `planet => model` pairs (titled with the planet).
-
-# Default Models
-- Mercury: "anderson2012"
-- Earth: "igrf2020"
-- Mars: "langlais2019"
-- Jupiter: "jrm09"
-- Saturn: "cassini11"
-- Uranus: "ah5"
-- Neptune: "gsfco8"
-- Ganymede: "kivelson2002a"
+Plot field maps of `models` (models or `planet => model` pairs); by default
+one per body except Mars and Ganymede.
 """
 function plot_models end

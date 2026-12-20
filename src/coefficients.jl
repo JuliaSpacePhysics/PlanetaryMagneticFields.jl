@@ -1,16 +1,9 @@
 const COEFFICIENT_CACHE = Dict{String, GaussCoefficients{Matrix{Float64}}}()
 
 """
-    load_coefficients(filepath; use_cache=false)::GaussCoefficients
+    load_coefficients(filepath; use_cache=false)
 
-Load Gauss coefficients from the given `filepath`.
-
-Set `use_cache=true` to cache loaded coefficients and reuse them on subsequent calls.
-
-# Example
-```julia
-load_coefficients("data/jupiter/jrm09.dat")
-```
+Load Gauss coefficients, rescaled to the body radius. `use_cache=true` reuses them on later calls.
 """
 function load_coefficients(filepath; use_cache = false)
     isfile(filepath) || error("File not found: $filepath")

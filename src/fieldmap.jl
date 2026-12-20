@@ -1,16 +1,8 @@
 """
     LazyFieldMap{T,M,R,Θ,Φ} <: AbstractMatrix{T}
 
-Lazy `(nlon, nlat)` grid of magnetic field vectors at radial distance `r`.
-Each `field[i, j]` evaluates `model` at `SphericalPoint(frame(model), r, θs[j], φs[i])`
-on access, so broadcasting a projection (`getindex.(field, 1)`, `norm.(field)`)
-materializes only the requested scalar array — no intermediate matrix of vectors.
-
-# Properties
-- `model`: the model bound to its spherical coordinates with [`at`](@ref).
-- `r`, `θs`, `φs`: grid coordinates (radians).
-- `lons`, `lats`: derived axes in degrees, suitable for plotting:
-  `lons = range(-180, 180, length = nlon)`, `lats = range(-90, 90, length = nlat)`.
+Grid returned by [`fieldmap`](@ref). Elements are computed on access, so broadcast a
+projection (`norm.(field)`) to avoid storing the vectors.
 """
 struct LazyFieldMap{T, M, R, Θ, Φ} <: AbstractMatrix{T}
     model::M
