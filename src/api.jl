@@ -1,5 +1,5 @@
 """
-    load_model(name; kwargs...)
+    load_model(name; degree = nothing, order = nothing)
 
 Load a magnetic field model by a case-insensitive name from [`available_models`](@ref).
 `degree` and `order` truncate the expansion.
@@ -14,12 +14,12 @@ model(S3RH(1.0, 0.0, 0.5))                      # (Bx, By, Bz) in nT
 model(S3RH(1.0, 0.0, 0.5); to = Spherical)
 ```
 """
-function load_model(model; degree = nothing, order = nothing, use_cache = false)
-    name = lowercase(String(model))
+function load_model(name; degree = nothing, order = nothing)
+    name = lowercase(String(name))
     body = get(MODEL_BODIES, name) do
-        throw(ArgumentError("Unknown model: $model. See `available_models()`."))
+        throw(ArgumentError("Unknown model: $name. See `available_models()`."))
     end
-    coeffs = load_coefficients(_coeffs_path(string(body), name * ".dat"); use_cache)
+    coeffs = load_coefficients(_coeffs_path(string(body), name * ".dat"))
     return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, BODIES[body].frame, degree, order)
 end
 
@@ -59,10 +59,8 @@ function model_info(model)
     return TOML.parsefile(file)
 end
 
-for f in [:JRM09, :JRM33]
-    @eval $f(; kwargs...) = load_model($(QuoteNode(f)); use_cache=true, kwargs...)
-    @eval export $f
-end
+JRM09(; kwargs...) = load_model("jrm09"; kwargs...)
+JRM33(; kwargs...) = load_model("jrm33"; kwargs...)
 
 """
     plot_fieldmap!(ax, model[, t]; idx = 1, kwargs...)
