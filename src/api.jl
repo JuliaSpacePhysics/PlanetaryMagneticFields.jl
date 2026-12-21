@@ -26,13 +26,13 @@ end
 """
     fieldmap(model[, t]; r = 1.0, nlat = 180, nlon = 360)
 
-Lazy `(nlon, nlat)` grid of `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
+Longitudes `lons` and latitudes `lats` in degrees, and the `(nlon, nlat)` matrix `B` of
+field vectors `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
 Time-varying models such as `IGRF()` need `t`.
 
 ```julia
-field = fieldmap(IGRF(), Date(2020))
-Br = getindex.(field, 1)        # or `norm.(field)`
-field.lons, field.lats          # axes in degrees
+(; lons, lats, B) = fieldmap(IGRF(), Date(2020))
+Br = getindex.(B, 1)            # or `norm.(B)`
 ```
 """
 function fieldmap end

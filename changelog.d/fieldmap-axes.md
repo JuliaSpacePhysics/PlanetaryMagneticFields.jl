@@ -1,0 +1,1 @@
+- **Breaking**: `fieldmap` returns a named tuple `(; lons, lats, B)`, with axes in degrees and `B` a plain matrix of field vectors, instead of a `LazyFieldMap`: use `getindex.(field.B, 1)` for `getindex.(field, 1)`. `LazyFieldMap` and its `θs` and `φs` properties are removed.
