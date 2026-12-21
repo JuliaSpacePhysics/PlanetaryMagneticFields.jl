@@ -47,6 +47,8 @@ elseif idx == 3
     "Bφ [nT]"
 elseif idx == norm
     "|B| [nT]"
+else
+    ""
 end
 
 function PlanetaryMagneticFields.plot_fieldmap(
@@ -86,15 +88,15 @@ function default_models()
     end
 end
 
-# `models` are models or `planet => model` pairs
+# `models` are models or `label => model` pairs
 _model(m) = m
 _model(p::Pair) = last(p)
-_title(m) = m.name
-_title((planet, m)::Pair) = "$(titlecase(string(planet))) ($(m.name))"
+_title(m) = hasproperty(m, :name) ? string(m.name) : string(m)
+_title((label, m)::Pair) =
+    label isa Symbol ? "$(titlecase(string(label))) ($(_title(m)))" : string(label)
 
 function plot_models(; r = 1.0, models = nothing, figure = (;), kwargs...)
     models = @something models default_models()
-    # Create figure with 2 rows × 4 columns layout
     fig = Figure(; figure...)
     for (idx, model) in enumerate(models)
         row = (idx - 1) ÷ 3 + 1

@@ -90,12 +90,10 @@ plot_models(; r=0.9, figure = (; size=(1200, 400)), position = Makie.Right())
 This displays the radial magnetic field (Bᵣ) at the surface for:
 - **Mercury** (Anderson 2012 model)
 - **Earth** (IGRF 2020 model)
-- **Mars** (Langlais 2019 crustal field model)
 - **Jupiter** (JRM09 model)
 - **Saturn** (Cassini 11 model)
 - **Uranus** (AH5 model)
 - **Neptune** (GSFC O8 model)
-- **Ganymede** (Kivelson 2002 model)
 
 ### Custom Multi-Planet Figures
 
