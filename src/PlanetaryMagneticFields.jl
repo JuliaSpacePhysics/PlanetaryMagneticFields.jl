@@ -17,9 +17,13 @@ export load_model, available_models, model_info, fieldmap
 export trace
 
 export JRM09, JRM33, IGRF
-export GEO, S3RH, MercuryFixed, MarsFixed, SaturnFixed, ULS, NLS, GanymedeFixed
-export SphericalPoint, Cartesian3, Spherical, frame, at
+export GEO, S3RH
+export SphericalPoint, Spherical, frame, at
 
 export plot_fieldmap, plot_fieldmap!, plot_models
+
+VERSION >= v"1.11" && eval(Meta.parse(
+    "public Cartesian3, MercuryFixed, MarsFixed, SaturnFixed, ULS, NLS, GanymedeFixed"
+))
 
 end

@@ -1,5 +1,5 @@
 using Test
-using PlanetaryMagneticFields: SphericalHarmonicModel
+using PlanetaryMagneticFields: SphericalHarmonicModel, SaturnFixed
 using LinearAlgebra
 using Dates
 import GeoCotrans

@@ -38,8 +38,8 @@ model(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
 ## Choosing a frame
 
 Use `S3RH` for Jupiter (right-handed System III, 1965, east longitude) and `GEO`
-for Earth. The other body-fixed frames are `MercuryFixed`, `MarsFixed`,
-`SaturnFixed`, `ULS` (Uranus), `NLS` (Neptune) and `GanymedeFixed`.
+for Earth. For other bodies, use `frame(model)` (or the qualified
+constant, e.g. `PlanetaryMagneticFields.ULS` for Uranus).
 
 `available_models(:jupiter)` lists the names accepted by `load_model`.
 For coordinates already in the model's frame, use `frame(model)` and divide distances in km by `model.radius`. 
