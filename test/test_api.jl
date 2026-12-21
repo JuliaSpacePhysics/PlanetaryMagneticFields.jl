@@ -92,9 +92,9 @@ end
 @testset "fieldmap" begin
     model = JRM09()
     field_map = fieldmap(model; r = 1.0)
-    @test size(field_map.B) == (360, 180)
-    @test field_map.lons == range(-180, 180, length = 360)
-    @test field_map.lats == range(-90, 90, length = 180)
+    @test size(field_map.B) == (361, 181)
+    @test field_map.lons == -180:1:180
+    @test field_map.lats == -90:1:90
     Br = getindex.(field_map.B, 1)
     @test maximum(Br) < 2.0e6
     @test minimum(Br) > -2.0e6

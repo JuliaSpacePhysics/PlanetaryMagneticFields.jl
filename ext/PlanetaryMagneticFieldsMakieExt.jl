@@ -16,7 +16,7 @@ _component(field, f) = f.(field)
 function PlanetaryMagneticFields.plot_fieldmap!(
         ax, model, t...;
         frame = nothing,
-        r = 1.0, nlat = 180, nlon = 360,
+        r = 1.0, nlat = 181, nlon = 361,
         idx = 1,
         colormap = :RdBu,
         shading = Makie.NoShading,

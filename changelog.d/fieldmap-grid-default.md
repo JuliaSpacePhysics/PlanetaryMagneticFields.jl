@@ -1,0 +1,1 @@
+- **Breaking**: `fieldmap` and `plot_fieldmap!` default to `nlat = 181, nlon = 361` (exact 1° grid covering `-90:1:90` and `-180:1:180`, including the equator and prime meridian) instead of `180 × 360`.

@@ -1,6 +1,6 @@
 fieldmap(model, t; kw...) = fieldmap(at(model, t); kw...)
 
-function fieldmap(model; frame = nothing, r = 1.0, nlat = 180, nlon = 360)
+function fieldmap(model; frame = nothing, r = 1.0, nlat = 181, nlon = 361)
     f = @something frame GeoCotrans.frame(model) throw(
         ArgumentError("model has no common native frame; specify `frame` for the map")
     )
