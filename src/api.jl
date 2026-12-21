@@ -48,15 +48,21 @@ function available_models end
 """
     model_info(model)
 
-Metadata of a model (description, reference, DOI, ...), e.g. `model_info("jrm09")`.
+Catalog metadata of a model (description, reference, DOI, ...), given its name
+or a loaded model, e.g. `model_info("jrm09")` or `model_info(JRM09())`.
 Only available for JRM09 and JRM33.
 """
 function model_info end
 
-function model_info(model)
+model_info(model::SphericalHarmonicModel) = model_info(model.name)
+
+function model_info(model::Union{AbstractString, Symbol})
     name = lowercase(String(model))
-    file = pkgdir(@__MODULE__, "data/metadata/$(name).toml")
-    @assert isfile(file)
+    haskey(MODEL_BODIES, name) ||
+        throw(ArgumentError("Unknown model: $model. See `available_models()`."))
+    file = pkgdir(@__MODULE__, "data", "metadata", "$(name).toml")
+    isfile(file) ||
+        throw(ArgumentError("No catalog metadata available for $model."))
     return TOML.parsefile(file)
 end
 

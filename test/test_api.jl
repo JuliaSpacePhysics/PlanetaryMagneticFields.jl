@@ -59,6 +59,13 @@ end
     @test_throws ArgumentError load_model("unknown")
 end
 
+@testset "model_info" begin
+    @test model_info(JRM33(degree = 13)) == model_info("jrm33")
+    @test_throws ArgumentError model_info("vip4")
+    @test_throws ArgumentError model_info("unknown")
+    @test_throws ArgumentError model_info(IGRF())
+end
+
 @testset "all planets" begin
     test_models = [
         (:mercury, "anderson2012"),
