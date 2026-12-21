@@ -22,12 +22,12 @@ function PlanetaryMagneticFields.plot_fieldmap!(
         kwargs...
     )
 
-    vecs = fieldmap(model, t...; r, nlat, nlon)
-    field = _component(vecs, idx)
+    (; lons, lats, B) = fieldmap(model, t...; r, nlat, nlon)
+    field = _component(B, idx)
     lo, hi = extrema(field)
     # Diverging colormap when the data straddles zero
     colorrange = (lo < 0 < hi) ? (-max(-lo, hi), max(-lo, hi)) : (lo, hi)
-    return surface!(ax, vecs.lons, vecs.lats, field; colormap, colorrange, shading, kwargs...)
+    return surface!(ax, lons, lats, field; colormap, colorrange, shading, kwargs...)
 end
 
 function PlanetaryMagneticFields.plot_fieldmap(model, t...; r = 1.0, figure = (;), kwargs...)

@@ -78,18 +78,18 @@ end
 @testset "fieldmap" begin
     model = JRM09()
     field_map = fieldmap(model; r = 1.0)
-    @test size(field_map) == (360, 180)
+    @test size(field_map.B) == (360, 180)
     @test field_map.lons == range(-180, 180, length = 360)
-    @test hasproperty(field_map, :lats)
-    Br = getindex.(field_map, 1)
+    @test field_map.lats == range(-90, 90, length = 180)
+    Br = getindex.(field_map.B, 1)
     @test maximum(Br) < 2.0e6
     @test minimum(Br) > -2.0e6
-    @test field_map[3, 5] == model(SphericalPoint(S3RH, 1.0, field_map.θs[5], field_map.φs[3]))
+    @test field_map.B[3, 5] == model(SphericalPoint(S3RH, 1.0, deg2rad(90 - field_map.lats[5]), deg2rad(field_map.lons[3])))
 
     # Time-varying models need a time, given here or bound with `at`
     @test_throws ArgumentError fieldmap(IGRF())
     t = Date(2020)
     igrf_map = fieldmap(IGRF(), t; nlat = 10, nlon = 20)
-    @test size(igrf_map) == (20, 10)
-    @test igrf_map[1, 2] ≈ IGRF()(SphericalPoint(GEO, 1.0, igrf_map.θs[2], igrf_map.φs[1]), t)
+    @test size(igrf_map.B) == (20, 10)
+    @test igrf_map.B[1, 2] ≈ IGRF()(SphericalPoint(GEO, 1.0, deg2rad(90 - igrf_map.lats[2]), deg2rad(igrf_map.lons[1])), t)
 end
