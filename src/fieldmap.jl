@@ -1,5 +1,5 @@
 """
-    fieldmap(model[, t]; frame = frame(model), r = 1.0, nlat = 180, nlon = 360)
+    fieldmap(model[, t]; frame = frame(model), r = 1.0, nlat = 181, nlon = 361)
 
 Longitudes `lons` and latitudes `lats` in degrees, and the `(nlon, nlat)` matrix `B` of
 field vectors `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
@@ -13,7 +13,7 @@ Br = getindex.(B, 1)            # or `norm.(B)`
 """
 fieldmap(model, t; kw...) = fieldmap(at(model, t); kw...)
 
-function fieldmap(model; frame = nothing, r = 1.0, nlat = 180, nlon = 360)
+function fieldmap(model; frame = nothing, r = 1.0, nlat = 181, nlon = 361)
     f = @something frame GeoCotrans.frame(model) throw(
         ArgumentError("model has no common native frame; specify `frame` for the map")
     )

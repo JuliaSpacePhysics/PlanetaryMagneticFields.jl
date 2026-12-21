@@ -70,9 +70,9 @@ end
 @testset "fieldmap" begin
     model = load_model("jrm09")
     field_map = fieldmap(model; r = 1.0)
-    @test size(field_map.B) == (360, 180)
-    @test field_map.lons == range(-180, 180, length = 360)
-    @test field_map.lats == range(-90, 90, length = 180)
+    @test size(field_map.B) == (361, 181)
+    @test field_map.lons == -180:1:180
+    @test field_map.lats == -90:1:90
     @test field_map.B[3, 5] ≈ model(SphericalPoint(S3RH, 1.0, deg2rad(90 - field_map.lats[5]), deg2rad(field_map.lons[3])))
 
     # Time-varying models need a time, given here or bound with `at`
