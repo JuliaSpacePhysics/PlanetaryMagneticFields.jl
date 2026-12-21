@@ -69,7 +69,7 @@ plot_fieldmap(fig[1, 2], IGRF(), Date(2020); idx = norm)
 function plot_fieldmap end
 
 """
-    plot_models(; r=1.0, models=nothing, projection="+proj=moll", kwargs...)
+    plot_models(; r=1.0, models=nothing, dest="+proj=moll", kwargs...)
 
 Plot field maps of `models` (models or `planet => model` pairs); by default
 one per body except Mars and Ganymede.
