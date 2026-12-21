@@ -23,21 +23,6 @@ function load_model(name; degree = nothing, order = nothing)
     return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, BODIES[body].frame, degree, order)
 end
 
-"""
-    model_info(model)
-
-Metadata of a model (description, reference, DOI, ...), e.g. `model_info("jrm09")`.
-Only available for JRM09 and JRM33.
-"""
-function model_info end
-
-function model_info(model)
-    name = lowercase(String(model))
-    file = pkgdir(@__MODULE__, "data/metadata/$(name).toml")
-    @assert isfile(file)
-    return TOML.parsefile(file)
-end
-
 JRM09(; kwargs...) = load_model("jrm09"; kwargs...)
 JRM33(; kwargs...) = load_model("jrm33"; kwargs...)
 

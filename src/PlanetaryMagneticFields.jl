@@ -1,7 +1,6 @@
 module PlanetaryMagneticFields
 
 using LinearAlgebra
-using TOML
 import GeoCotrans
 using GeoCotrans: Frame, GEO, SphericalPoint, Cartesian3, Spherical, frame
 using GeoCotrans: GaussCoefficients, SphericalHarmonicModel, IGRF, at, trace
@@ -12,7 +11,7 @@ include("coefficients.jl")
 include("fieldmap.jl")
 include("api.jl")
 
-export load_model, available_models, model_info, fieldmap
+export load_model, available_models, fieldmap
 export trace
 
 export JRM09, JRM33, IGRF

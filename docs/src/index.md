@@ -154,11 +154,6 @@ Mars has crustal magnetic fields (no global dynamo).
 available_models(:Jupiter)
 ```
 
-```@repl quick_start
-model_info(:jrm33)
-model_info("jrm09")
-```
-
 ### Saturn
 
 ```@example quick_start
