@@ -2,6 +2,13 @@ using Test
 using PlanetaryMagneticFields: SphericalHarmonicModel
 using LinearAlgebra
 using Dates
+import GeoCotrans
+
+struct _UniformGSM <: GeoCotrans.MagneticFieldModel
+    B::NTuple{3, Float64}
+end
+GeoCotrans.frame(::_UniformGSM) = GeoCotrans.GSM
+GeoCotrans.evalmodel(m::_UniformGSM, x, y, z, t) = m.B
 
 @testset "load_model" begin
     # Test loading by unique model name (Symbol)
@@ -92,4 +99,11 @@ end
     igrf_map = fieldmap(IGRF(), t; nlat = 10, nlon = 20)
     @test size(igrf_map.B) == (20, 10)
     @test igrf_map.B[1, 2] ≈ IGRF()(SphericalPoint(GEO, 1.0, deg2rad(90 - igrf_map.lats[2]), deg2rad(igrf_map.lons[1])), t)
+
+    # Composite models with mixed frames require an explicit `frame`
+    m1, m2 = IGRF(), _UniformGSM((10.0, -5.0, 20.0))
+    @test_throws ArgumentError fieldmap(m1 + m2, t; nlat = 9, nlon = 17)
+    sum_map = fieldmap(m1 + m2, t; frame = GEO, nlat = 9, nlon = 17)
+    p = SphericalPoint(GEO, 1.0, deg2rad(90 - sum_map.lats[4]), deg2rad(sum_map.lons[6]))
+    @test sum_map.B[6, 4] ≈ m1(p, t) + m2(p, t)
 end

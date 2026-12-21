@@ -15,6 +15,7 @@ _component(field, f) = f.(field)
 
 function PlanetaryMagneticFields.plot_fieldmap!(
         ax, model, t...;
+        frame = nothing,
         r = 1.0, nlat = 180, nlon = 360,
         idx = 1,
         colormap = :RdBu,
@@ -22,7 +23,7 @@ function PlanetaryMagneticFields.plot_fieldmap!(
         kwargs...
     )
 
-    (; lons, lats, B) = fieldmap(model, t...; r, nlat, nlon)
+    (; lons, lats, B) = fieldmap(model, t...; frame, r, nlat, nlon)
     field = _component(B, idx)
     lo, hi = extrema(field)
     # Diverging colormap when the data straddles zero
