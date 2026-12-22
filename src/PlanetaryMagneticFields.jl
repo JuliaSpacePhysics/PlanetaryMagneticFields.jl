@@ -2,7 +2,6 @@ module PlanetaryMagneticFields
 
 using LinearAlgebra
 using TOML
-using Dates
 import GeoCotrans
 using GeoCotrans: Frame, GEO, SphericalPoint, Cartesian3, Spherical, frame
 using GeoCotrans: GaussCoefficients, SphericalHarmonicModel, IGRF, at, trace
