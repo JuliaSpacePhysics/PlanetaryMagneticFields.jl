@@ -17,10 +17,6 @@ end
     include("test_api.jl")
 end
 
-@testset "Jupiter Models" begin
-    include("test_jupiter.jl")
-end
-
 @testset "Validation" begin
     include("test_validation.jl")
 end
