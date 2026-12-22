@@ -15,6 +15,11 @@ const MODEL_BODIES = let models = Dict{String, Symbol}()
     models
 end
 
+"""
+    available_models([body])
+
+Names of all models, or of those for `body` (e.g. `:jupiter`).
+"""
 function available_models(body)
     key = _body(body)
     return sort!([name for (name, b) in MODEL_BODIES if b == key])

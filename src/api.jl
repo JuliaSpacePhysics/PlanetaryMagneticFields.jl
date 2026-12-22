@@ -24,28 +24,6 @@ function load_model(name; degree = nothing, order = nothing)
 end
 
 """
-    fieldmap(model[, t]; frame = frame(model), r = 1.0, nlat = 180, nlon = 360)
-
-Longitudes `lons` and latitudes `lats` in degrees, and the `(nlon, nlat)` matrix `B` of
-field vectors `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
-Time-varying models such as `IGRF()` need `t`; composite models with differing
-native frames need `frame`.
-
-```julia
-(; lons, lats, B) = fieldmap(IGRF(), Date(2020))
-Br = getindex.(B, 1)            # or `norm.(B)`
-```
-"""
-function fieldmap end
-
-"""
-    available_models([body])
-
-Names of all models, or of those for `body` (e.g. `:jupiter`).
-"""
-function available_models end
-
-"""
     model_info(model)
 
 Metadata of a model (description, reference, DOI, ...), e.g. `model_info("jrm09")`.

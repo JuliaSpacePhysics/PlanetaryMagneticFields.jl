@@ -1,3 +1,16 @@
+"""
+    fieldmap(model[, t]; frame = frame(model), r = 1.0, nlat = 180, nlon = 360)
+
+Longitudes `lons` and latitudes `lats` in degrees, and the `(nlon, nlat)` matrix `B` of
+field vectors `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
+Time-varying models such as `IGRF()` need `t`; composite models with differing
+native frames need `frame`.
+
+```julia
+(; lons, lats, B) = fieldmap(IGRF(), Date(2020))
+Br = getindex.(B, 1)            # or `norm.(B)`
+```
+"""
 fieldmap(model, t; kw...) = fieldmap(at(model, t); kw...)
 
 function fieldmap(model; frame = nothing, r = 1.0, nlat = 180, nlon = 360)
