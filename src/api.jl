@@ -24,36 +24,12 @@ function load_model(name; degree = nothing, order = nothing)
 end
 
 """
-    fieldmap(model[, t]; frame = frame(model), r = 1.0, nlat = 181, nlon = 361)
-
-Longitudes `lons` and latitudes `lats` in degrees, and the `(nlon, nlat)` matrix `B` of
-field vectors `[Bᵣ, Bθ, Bφ]` in nT at radial distance `r` [planetary radii].
-Time-varying models such as `IGRF()` need `t`; composite models with differing
-native frames need `frame`.
-
-```julia
-(; lons, lats, B) = fieldmap(IGRF(), Date(2020))
-Br = getindex.(B, 1)            # or `norm.(B)`
-```
-"""
-function fieldmap end
-
-"""
-    available_models([body])
-
-Names of all models, or of those for `body` (e.g. `:jupiter`).
-"""
-function available_models end
-
-"""
     model_info(model)
 
 Catalog metadata of a model (description, reference, DOI, ...), given its name
 or a loaded model, e.g. `model_info("jrm09")` or `model_info(JRM09())`.
 Only available for JRM09 and JRM33.
 """
-function model_info end
-
 model_info(model::SphericalHarmonicModel) = model_info(model.name)
 
 function model_info(model::Union{AbstractString, Symbol})

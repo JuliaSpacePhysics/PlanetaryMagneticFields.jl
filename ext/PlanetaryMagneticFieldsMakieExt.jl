@@ -31,9 +31,9 @@ function PlanetaryMagneticFields.plot_fieldmap!(
     return surface!(ax, lons, lats, field; colormap, colorrange, shading, kwargs...)
 end
 
-function PlanetaryMagneticFields.plot_fieldmap(model, t...; r = 1.0, figure = (;), kwargs...)
+function PlanetaryMagneticFields.plot_fieldmap(model, t...; figure = (;), kwargs...)
     fig = Figure(; figure...)
-    (ax, plot), _ = plot_fieldmap(fig[1, 1], model, t...; r, kwargs...)
+    (ax, plot), _ = plot_fieldmap(fig[1, 1], model, t...; kwargs...)
     return Makie.FigureAxisPlot(fig, ax, plot)
 end
 
@@ -52,7 +52,7 @@ else
 end
 
 function PlanetaryMagneticFields.plot_fieldmap(
-        fpos::FigurePosition, model, t...; r = 1.0,
+        fpos::FigurePosition, model, t...;
         axis = (;),
         dest = "+proj=moll",
         idx = 1,
@@ -65,7 +65,7 @@ function PlanetaryMagneticFields.plot_fieldmap(
     )
 
     ax = GeoAxis(fpos[1, 1]; dest, axis...)
-    sf = plot_fieldmap!(ax, model, t...; r = r, idx = idx, kwargs...)
+    sf = plot_fieldmap!(ax, model, t...; idx, kwargs...)
     label = _label(idx)
     cb = add_colorbar ? Colorbar(fpos[1, 1, position], sf; label, vertical, flipaxis, alignmode) : nothing
     return Makie.AxisPlot(ax, sf), cb
@@ -95,14 +95,14 @@ _title(m) = hasproperty(m, :name) ? string(m.name) : string(m)
 _title((label, m)::Pair) =
     label isa Symbol ? "$(titlecase(string(label))) ($(_title(m)))" : string(label)
 
-function plot_models(; r = 1.0, models = nothing, figure = (;), kwargs...)
+function plot_models(; models = nothing, figure = (;), kwargs...)
     models = @something models default_models()
     fig = Figure(; figure...)
     for (idx, model) in enumerate(models)
         row = (idx - 1) ÷ 3 + 1
         col = (idx - 1) % 3 + 1
         axis = (; title = _title(model))
-        plot_fieldmap(GridLayout(fig[row, col]), _model(model); r, axis, kwargs...)
+        plot_fieldmap(GridLayout(fig[row, col]), _model(model); axis, kwargs...)
     end
     return fig
 end
