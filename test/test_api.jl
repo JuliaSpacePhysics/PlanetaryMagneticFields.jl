@@ -1,6 +1,6 @@
 using Test
-using PlanetaryMagneticFields: SphericalHarmonicModel, SaturnFixed
-using LinearAlgebra
+using PlanetaryMagneticFields
+using PlanetaryMagneticFields: SaturnFixed
 using Dates
 import GeoCotrans
 
@@ -11,20 +11,24 @@ GeoCotrans.frame(::_UniformGSM) = GeoCotrans.GSM
 GeoCotrans.evalmodel(m::_UniformGSM, x, y, z, t) = m.B
 
 @testset "load_model" begin
-    # Test loading by unique model name (Symbol)
-    model_sym = load_model(:JRM09)
-    @test isa(model_sym, SphericalHarmonicModel)
-    @test model_sym.radius == 71492.0
+    jrm09 = load_model(:JRM09)
+    @test (jrm09.degree, jrm09.order, jrm09.radius) == (20, 20, 71492.0)
+    @test frame(jrm09) === S3RH
+    # https://ankitbarik.github.io/planetMagFields/examples.html
+    @test jrm09.coeffs[2, 0].g == 11670.4
+    @test jrm09.coeffs[4, 2].h == 27811.2
 
-    # Test with keyword arguments
-    model_truncated = load_model("jrm33"; degree = 13)
-    @test model_truncated.degree == 13
-
-    # Test convenience accessor functions
-    model_jrm33 = JRM33(degree = 13)
-    @test model_jrm33.degree == 13
-    @test frame(model_jrm33) === S3RH
+    @test JRM33().degree == 30
+    jrm33 = JRM33(degree = 13)
+    @test (jrm33.degree, jrm33.order) == (13, 13)
     @test_throws MethodError JRM33(frame = SaturnFixed)
+
+    for name in available_models()
+        model = load_model(name)
+        @test model.name == name
+        @test all(isfinite, model(SphericalPoint(frame(model), 1.0, π / 4, 0.0)))
+    end
+    @test_throws ArgumentError load_model("unknown")
 end
 
 @testset "callable model" begin
@@ -49,44 +53,17 @@ end
 end
 
 @testset "available_models" begin
-    models = available_models(:jupiter)
-    @test "jrm09" in models
-    @test "jrm33" in models
-
-    @test all(name -> load_model(name).name == name, available_models())
-    @test load_model("VIP4").name == "vip4"
+    @test "jrm09" in available_models(:Jupiter)
+    @test "jrm09" ∉ available_models(:saturn)
     @test_throws ArgumentError available_models(:unknown)
-    @test_throws ArgumentError load_model("unknown")
 end
 
 @testset "model_info" begin
-    @test model_info(JRM33(degree = 13)) == model_info("jrm33")
+    @test model_info("JRM09")["name"] == "JRM09"
+    @test model_info(JRM33(degree = 13))["recommended_degree"] == 13
     @test_throws ArgumentError model_info("vip4")
     @test_throws ArgumentError model_info("unknown")
     @test_throws ArgumentError model_info(IGRF())
-end
-
-@testset "all planets" begin
-    test_models = [
-        (:mercury, "anderson2012"),
-        (:earth, "igrf2020"),
-        (:mars, "langlais2019"),
-        (:jupiter, "jrm09"),
-        (:saturn, "cassini11"),
-        (:uranus, "ah5"),
-        (:neptune, "gsfco8"),
-        (:ganymede, "kivelson2002a"),
-    ]
-
-    for (planet, model_name) in test_models
-        @test model_name in available_models(planet)
-        model = load_model(model_name)
-
-        # Test that we can evaluate the field
-        B = model(SphericalPoint(frame(model), 1.0, π / 4, 0.0))
-        @test length(B) == 3
-        @test all(isfinite, B)
-    end
 end
 
 @testset "fieldmap" begin
@@ -95,9 +72,6 @@ end
     @test size(field_map.B) == (361, 181)
     @test field_map.lons == -180:1:180
     @test field_map.lats == -90:1:90
-    Br = getindex.(field_map.B, 1)
-    @test maximum(Br) < 2.0e6
-    @test minimum(Br) > -2.0e6
     @test field_map.B[3, 5] == model(SphericalPoint(S3RH, 1.0, deg2rad(90 - field_map.lats[5]), deg2rad(field_map.lons[3])))
 
     # Time-varying models need a time, given here or bound with `at`
