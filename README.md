@@ -33,7 +33,18 @@ using Dates
 
 model = IGRF()
 model(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
+
+# Field vectors on a lon-lat grid (degrees)
+(; lons, lats, B) = fieldmap(JRM09(); r = 1.0)
+Br = getindex.(B, 1)
+
+# Maps with a Makie backend; also `plot_fieldmap!(ax, model)` and `plot_models()`
+using CairoMakie, GeoMakie
+plot_fieldmap(JRM09())
 ```
+
+`model_info("jrm33")` returns the description and reference (JRM09 and JRM33 only).
+`trace` follows field lines; see the [example](docs/src/examples.md#tracing-field-lines-jupiter).
 
 ## Choosing a frame
 
