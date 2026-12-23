@@ -23,8 +23,8 @@ end
     include("test_jupiter.jl")
 end
 
-@testset "Reference radii" begin
-    include("test_reference_radii.jl")
+@testset "Validation" begin
+    include("test_validation.jl")
 end
 
 @testset "IGRF Model" begin
