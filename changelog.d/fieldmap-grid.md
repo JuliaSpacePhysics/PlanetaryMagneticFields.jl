@@ -1,0 +1,1 @@
+- `fieldmap` and the plots built on it evaluate harmonic models on a grid at once, 10 to 100 times faster for typical maps.

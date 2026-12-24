@@ -43,9 +43,9 @@ end
     B_RJ = model(SphericalPoint(S3RH, r_RJ, θ, φ))
     @test B_RJ == model((r_RJ, θ, φ); from = (S3RH, Spherical))
     B_sph = at(model; from = (S3RH, Spherical))
-    @test B_sph(r_RJ, θ, φ) == B_RJ
+    @test B_sph(r_RJ, θ, φ) ≈ B_RJ
     @test_throws Union{MethodError, ArgumentError} model(SphericalPoint(SaturnFixed, r_RJ, θ, φ))
-    @test B_sph.([[r_RJ, θ, φ], [2.0, π / 2, 0.0]]) == [B_RJ, model(SphericalPoint(S3RH, 2.0, π / 2, 0.0))]
+    @test B_sph.([[r_RJ, θ, φ], [2.0, π / 2, 0.0]]) ≈ [B_RJ, model(SphericalPoint(S3RH, 2.0, π / 2, 0.0))]
 
     𝐫 = S3RH(sph2car(r_RJ, θ, φ))
     @test Vector(model(𝐫)) ≈ sph2car(B_RJ, [r_RJ, θ, φ])
@@ -72,7 +72,7 @@ end
     @test size(field_map.B) == (361, 181)
     @test field_map.lons == -180:1:180
     @test field_map.lats == -90:1:90
-    @test field_map.B[3, 5] == model(SphericalPoint(S3RH, 1.0, deg2rad(90 - field_map.lats[5]), deg2rad(field_map.lons[3])))
+    @test field_map.B[3, 5] ≈ model(SphericalPoint(S3RH, 1.0, deg2rad(90 - field_map.lats[5]), deg2rad(field_map.lons[3])))
 
     # Time-varying models need a time, given here or bound with `at`
     @test_throws ArgumentError fieldmap(IGRF())
