@@ -35,3 +35,14 @@ end
     fig = plot_models(; r = 1.0, models, nlat = 18, nlon = 36)
     @test fig isa Figure
 end
+
+@testset "colour range" begin
+    limits(name; kw...) = plot_fieldmap(load_model(name); kw...).plot.colorrange[]
+    peak(name) = maximum(B -> abs(B[1]), fieldmap(load_model(name)).B)
+    @test limits("jrm09")[2] ≈ peak("jrm09")
+    mars_peak = peak("langlais2019")
+    @test limits("langlais2019")[2] < mars_peak / 4
+    @test all(limits("langlais2019"; colorrange = :full) .≈ (-mars_peak, mars_peak))
+    @test limits("langlais2019"; colorrange = (-1, 1))[2] ≈ 1
+    @test limits("jrm09"; idx = norm)[1] > 0
+end

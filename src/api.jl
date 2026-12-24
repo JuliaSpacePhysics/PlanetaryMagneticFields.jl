@@ -52,6 +52,11 @@ Draw a [`fieldmap`](@ref) on the `GeoAxis` `ax` and return the plot. `idx` selec
 `Bᵣ` (1), `Bθ` (2), `Bφ` (3) or a function of the field vector such as `norm`.
 Keywords of `fieldmap` are passed to it, others to `surface!`.
 
+By default, colours saturate at four times the area-weighted RMS of the mapped
+quantity. Pointed colorbar ends mark clipped extremes. Use `colorrange = :full`
+to include all values, or `colorrange = (lo, hi)` to share limits across maps.
+Both automatic scales centre zero when the field changes sign.
+
 Requires GeoMakie and a Makie backend.
 """
 function plot_fieldmap! end
@@ -73,9 +78,9 @@ plot_fieldmap(fig[1, 2], IGRF(), Date(2020); idx = norm)
 function plot_fieldmap end
 
 """
-    plot_models(; r=1.0, models=nothing, dest="+proj=moll", kwargs...)
+    plot_models(; models = nothing, r = 1.0, dest = "+proj=moll", figure = (;), axis = (;), kwargs...)
 
 Plot field maps of `models` (models or `planet => model` pairs); by default
-one per body except Mars and Ganymede.
+one per planet and Ganymede. Each map has its own colour scale. High-degree models such as Mars grow rapidly below the surface (`r < 1`).
 """
 function plot_models end

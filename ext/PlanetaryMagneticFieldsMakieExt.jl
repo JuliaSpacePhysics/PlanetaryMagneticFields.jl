@@ -13,12 +13,19 @@ default_isvertical(pos) = pos isa Makie.Right || pos isa Makie.Left
 _component(field, idx::Int) = getindex.(field, idx)
 _component(field, f) = f.(field)
 
+# Localized crustal anomalies can otherwise wash out the rest of the map.
+function _rms_limit(field, lats)
+    w = cosd.(lats)
+    return 4 * sqrt(sum(abs2.(field) * w) / (sum(w) * size(field, 1)))
+end
+
 function PlanetaryMagneticFields.plot_fieldmap!(
         ax, model, t...;
         frame = nothing,
         r = 1.0, nlat = 181, nlon = 361,
         idx = 1,
-        colormap = :RdBu,
+        colormap = nothing,
+        colorrange = nothing,
         shading = Makie.NoShading,
         kwargs...
     )
@@ -26,9 +33,24 @@ function PlanetaryMagneticFields.plot_fieldmap!(
     (; lons, lats, B) = fieldmap(model, t...; frame, r, nlat, nlon)
     field = _component(B, idx)
     lo, hi = extrema(field)
-    # Diverging colormap when the data straddles zero
-    colorrange = (lo < 0 < hi) ? (-max(-lo, hi), max(-lo, hi)) : (lo, hi)
-    return surface!(ax, lons, lats, field; colormap, colorrange, shading, kwargs...)
+    diverging = lo < 0 < hi
+    colormap = @something colormap (diverging ? Reverse(:RdBu) : :viridis)
+    peak = max(abs(lo), abs(hi))
+    full = diverging ? (-peak, peak) : (lo, hi)
+    clip = (;)
+    if colorrange === :full
+        colorrange = full
+    elseif isnothing(colorrange)
+        c = _rms_limit(field, lats)
+        colorrange = clamp.(full, -c, c)
+        # Clip colours make the colorbar mark the clipped ends.
+        below, above = lo < first(colorrange), hi > last(colorrange)
+        if below || above
+            cs = Makie.to_colormap(colormap)
+            clip = (; (below ? (; lowclip = first(cs)) : (;))..., (above ? (; highclip = last(cs)) : (;))...)
+        end
+    end
+    return surface!(ax, lons, lats, field; colormap, colorrange, shading, clip..., kwargs...)
 end
 
 function PlanetaryMagneticFields.plot_fieldmap(model, t...; figure = (;), kwargs...)
@@ -36,6 +58,12 @@ function PlanetaryMagneticFields.plot_fieldmap(model, t...; figure = (;), kwargs
     (ax, plot), _ = plot_fieldmap(fig[1, 1], model, t...; kwargs...)
     return Makie.FigureAxisPlot(fig, ax, plot)
 end
+
+# Tick labels of curved projections collide with the map outline and the colorbar
+const MAP_AXIS = (;
+    xticklabelsvisible = false, yticklabelsvisible = false,
+    xgridcolor = (:black, 0.15), ygridcolor = (:black, 0.15),
+)
 
 const FigurePosition = Union{Figure, GridPosition, GridSubposition, GridLayout}
 
@@ -64,7 +92,7 @@ function PlanetaryMagneticFields.plot_fieldmap(
         kwargs...
     )
 
-    ax = GeoAxis(fpos[1, 1]; dest, axis...)
+    ax = GeoAxis(fpos[1, 1]; dest, MAP_AXIS..., axis...)
     sf = plot_fieldmap!(ax, model, t...; idx, kwargs...)
     label = _label(idx)
     cb = add_colorbar ? Colorbar(fpos[1, 1, position], sf; label, vertical, flipaxis, alignmode) : nothing
@@ -75,12 +103,12 @@ function default_models()
     default_mappings = [
         :mercury => "anderson2012",
         :earth => "igrf2020",
-        # :mars => "langlais2019", # too computationally expensive
+        :mars => "langlais2019",
+        :ganymede => "weber2022dip",
         :jupiter => "jrm09",
         :saturn => "cassini11",
         :uranus => "ah5",
         :neptune => "gsfco8",
-        # :ganymede => "kivelson2002a",
     ]
 
     return map(default_mappings) do (planet, model_name)
@@ -95,14 +123,15 @@ _title(m) = hasproperty(m, :name) ? string(m.name) : string(m)
 _title((label, m)::Pair) =
     label isa Symbol ? "$(titlecase(string(label))) ($(_title(m)))" : string(label)
 
-function plot_models(; models = nothing, figure = (;), kwargs...)
+function plot_models(; models = nothing, figure = (;), axis = (;), kwargs...)
     models = @something models default_models()
-    fig = Figure(; figure...)
+    ncols = min(length(models), 4)
+    nrows = cld(length(models), 4)
+    fig = Figure(; size = (300 * ncols, 230 * nrows), figure...)
     for (idx, model) in enumerate(models)
-        row = (idx - 1) ÷ 3 + 1
-        col = (idx - 1) % 3 + 1
-        axis = (; title = _title(model))
-        plot_fieldmap(GridLayout(fig[row, col]), _model(model); axis, kwargs...)
+        row, col = fldmod1(idx, 4)
+        panel = (; title = _title(model), axis...)
+        plot_fieldmap(GridLayout(fig[row, col]), _model(model); axis = panel, kwargs...)
     end
     return fig
 end

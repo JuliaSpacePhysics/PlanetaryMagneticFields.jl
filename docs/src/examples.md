@@ -81,19 +81,11 @@ end
 
 ### Plotting All Planets
 
-Create a comprehensive figure showing magnetic field maps for all supported planets:
+Map the radial field (Bᵣ) at the surface of every planet with a model:
 
 ```@example plotting
-plot_models(; r=0.9, figure = (; size=(1200, 400)), position = Makie.Right())
+plot_models(; figure = (; size=(1200, 600)), position = Makie.Right())
 ```
-
-This displays the radial magnetic field (Bᵣ) at the surface for:
-- **Mercury** (Anderson 2012 model)
-- **Earth** (IGRF 2020 model)
-- **Jupiter** (JRM09 model)
-- **Saturn** (Cassini 11 model)
-- **Uranus** (AH5 model)
-- **Neptune** (GSFC O8 model)
 
 ### Custom Multi-Planet Figures
 
@@ -111,7 +103,7 @@ models = load_model.(last.(planets))
 ```
 
 ```@example plotting
-plot_models(; r=0.9, models = models[1:2])
+plot_models(; models = models[1:2])
 ```
 
 ```@example plotting
