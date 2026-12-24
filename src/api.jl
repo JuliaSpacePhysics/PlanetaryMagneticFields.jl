@@ -28,8 +28,8 @@ end
 """
     plot_fieldmap!(ax, model[, t]; idx = 1, kwargs...)
 
-Draw a [`fieldmap`](@ref) on the `GeoAxis` `ax` and return the plot.
-Requires GeoMakie and a Makie backend.
+Draw a [`fieldmap`](@ref) on the `GeoAxis` `ax` (centred on `0°` longitude in the model's
+frame, east to the right) and return the plot. Requires GeoMakie and a Makie backend.
 
 - `idx`: `1`, `2`, `3` for `Bᵣ`, `Bθ`, `Bφ`, or a function of the field vector such as `norm`.
 - `colorrange`: `(lo, hi)`, or `:full` for the whole data range. By default, values beyond
@@ -41,7 +41,9 @@ function plot_fieldmap! end
 """
     plot_fieldmap([pos,] model[, t]; dest = "+proj=moll", axis = (;), figure = (;), add_colorbar = true, kwargs...)
 
-Draw a field map with its own `GeoAxis` (projection `dest`, attributes `axis`) and colorbar.
+Draw a field map with its own `GeoAxis` (PROJ string `dest`, attributes `axis`) and colorbar.
+Tick labels are hidden by default to avoid overlapping curved outlines; pass
+`axis = (; xticklabelsvisible = true, yticklabelsvisible = true)` to show them.
 Other keywords are those of [`plot_fieldmap!`](@ref).
 
 Returns a `FigureAxisPlot`, or `(AxisPlot, colorbar)` when drawn at the figure position

@@ -1,33 +1,5 @@
 # Examples
 
-## Computing
-
-### Working with Units
-
-By default, positions are in planetary radii
-
-```@example example
-using PlanetaryMagneticFields
-using Unitful
-model = load_model("jrm09")
-r_km = 107238.0u"km"  # 1.5 RJ in km
-θ, φ = π/4, 0.0
-r = ustrip(u"km", r_km) / model.radius
-model(SphericalPoint(S3RH, r, θ, φ))
-```
-
-### Using Cartesian Coordinates
-
-```@example example
-# Cartesian input and output
-model = load_model("jrm09")
-x, y, z = 1.0, 0.5, 0.5  # In Jupiter radii
-B = model(S3RH(x, y, z)) # by default, output format follows input format
-
-# Cartesian input, spherical output
-model(S3RH(x, y, z); to = Spherical)
-```
-
 ## Visualization
 
 ```@example plotting
@@ -35,85 +7,51 @@ using CairoMakie, GeoMakie
 using PlanetaryMagneticFields
 ```
 
-Maps are centred on 0° longitude in the model's frame, with east longitude increasing to the
-right. Tick labels are hidden because they collide with curved map outlines; show them with
-`axis = (; xticklabelsvisible = true, yticklabelsvisible = true)`.
+### Every Planet
 
-### Different Projections
-
-Various map projections are supported via PROJ strings:
-
-```@example plotting
-model = load_model("igrf2020")
-
-let fig = Figure(size=(1200, 400))
-    sf1 = plot_fieldmap(fig[1, 1], model; axis=(; title="Mollweide"), dest="+proj=moll")
-    sf2 = plot_fieldmap(fig[1, 2], model; axis=(; title="Robinson"), dest="+proj=robin")
-    sf3 = plot_fieldmap(fig[1, 3], model; axis=(; title="Equal Earth"), dest="+proj=eqearth")
-fig
-end
-```
-
-### Plotting All Planets
-
-Map the radial field (Bᵣ) at the surface of every planet with a model:
+Radial field at the surface (red points outward; each panel has its own colour scale):
 
 ```@example plotting
 plot_models()
 ```
 
-The strongest crustal anomalies on Mars set its colour scale. Narrow the scale to bring out
-weaker ones, at the cost of saturating the strongest:
+### Comparing Models
+
+Pass `models` to choose panels and `colorrange` to share one scale. Jupiter before Juno (VIP4) and after 9 (JRM09) and 33 (JRM33) orbits — the Great Blue Spot south of the equator is absent from VIP4:
 
 ```@example plotting
-plot_fieldmap(load_model("langlais2019"); colorrange = (-1100, 1100), axis = (; title = "Mars"))
+models = load_model.(["vip4", "jrm09", "jrm33"])
+plot_models(; models, colorrange = (-1.9e6, 1.9e6))
 ```
 
-### Custom Multi-Planet Figures
+### Change over Time
 
-You can create custom layouts with specific planets and models:
-
-```@example plotting
-# Giant planets comparison
-planets = [
-    (:Jupiter, "JRM09"),
-    (:Saturn, "Cassini11"),
-    (:Uranus, "AH5"),
-    (:Neptune, "GSFCO8"),
-]
-models = load_model.(last.(planets))
-```
+Time-varying models take a date. Passing a figure position returns `(ax, _), _`, so you can overlay coastlines or other GeoMakie plots. Earth's South Atlantic Anomaly has deepened and drifted west since 1965:
 
 ```@example plotting
-plot_models(; models = models[1:2])
-```
+using Dates
+using LinearAlgebra: norm
 
-```@example plotting
-let fig = Figure()
-    fpos = [(1, 1), (1, 2), (2, 1), (2,2)]
-    for (idx, (planet, model_name)) in enumerate(planets)
-        ax = GeoAxis(fig[fpos[idx]...];  title="$(planet) => $(model_name)")
-        sf = plot_fieldmap!(ax, models[idx]; r=1.0)
+let fig = Figure(size = (1000, 340))
+    for (i, year) in enumerate((1965, 2025))
+        (ax, _), _ = plot_fieldmap(
+            fig[1, i], IGRF(), Date(year);
+            idx = norm, colorrange = (22_000, 68_000), axis = (; title = "$year"),
+        )
+        lines!(ax, GeoMakie.coastlines(); color = :white, linewidth = 0.7)
     end
-    Label(fig[0, :], "Giant Planet Magnetic Fields")
     fig
 end
 ```
 
-### Tracing Field Lines (Jupiter)
+## Field-Line Tracing
 
-`trace` from [GeoCotrans](https://github.com/JuliaSpacePhysics/GeoCotrans.jl) integrates
-`du/ds = ±B̂(u)` along arc length. 
-
-This reproduces the JRM33 panel of [JupiterMag's `PlotRhoZ` example](https://github.com/mattkjames7/JupiterMag#331-plotting):
-8 field lines starting on the surface in the System III prime meridian (φ=0), traced both
-directions to give closed footpoint-to-footpoint loops, then projected into the
-`ρ`–`z` plane where `ρ = √(x² + y²)`.
+`trace` integrates `du/ds = ±B̂(u)` along arc length with any SciML ODE solver (see [API Reference](@ref "API Reference") for keywords). Below reproduces the JRM33 panel of [JupiterMag's `PlotRhoZ` example](https://github.com/mattkjames7/JupiterMag#331-plotting): 8 surface field lines at `φ = 0` traced both ways and projected onto `ρ`–`z` (`ρ = √(x² + y²)`).
 
 ```@example plotting
-using OrdinaryDiffEqTsit5                     # any SciML solver works
+using OrdinaryDiffEqTsit5
 
-model = load_model("jrm33"; degree = 13)
+model = load_model("jrm33")
 
 n = 8
 # Surface starts at φ = 0, southern-hemisphere colatitudes 145°…157.5°
@@ -138,27 +76,4 @@ for line in lines
 end
 xlims!(ax, -2, 15); ylims!(ax, -6, 6)
 fig
-```
-
-`trace` keywords used above:
-
-- `dir = ±1` — parallel / anti-parallel to **B**
-- `rmin`, `rmax` — inner / outer termination radii in planetary radii
-- `maxs` — maximum arc length (cuts off lines that wander)
-
-### Different Field Components
-
-Plot different components of the magnetic field:
-
-```@example plotting
-using LinearAlgebra: norm
-
-model = load_model("jrm09")
-let fig = Figure(; size=(600, 300))
-    # Radial component
-    plot_fieldmap(fig[1, 1], model; idx=1)
-    # Field magnitude
-    plot_fieldmap(fig[1, 2], model; idx=norm, colormap=:plasma)
-    fig
-end
 ```
