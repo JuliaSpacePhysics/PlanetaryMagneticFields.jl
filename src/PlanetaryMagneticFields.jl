@@ -2,7 +2,7 @@ module PlanetaryMagneticFields
 
 using LinearAlgebra
 import GeoCotrans
-using GeoCotrans: Frame, GEO, SphericalPoint, Cartesian3, Spherical, frame
+using GeoCotrans: Frame, GEO, SphericalPoint, SphericalGrid, Cartesian3, Spherical, frame
 using GeoCotrans: GaussCoefficients, SphericalHarmonicModel, IGRF, at, trace
 
 include("planets.jl")

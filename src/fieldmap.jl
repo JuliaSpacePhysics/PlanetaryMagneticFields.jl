@@ -19,6 +19,6 @@ function fieldmap(model; frame = nothing, r = 1.0, nlat = 181, nlon = 361)
     )
     lons = range(-180, 180, length = nlon)
     lats = range(-90, 90, length = nlat)
-    B = at(model; from = (f, Spherical))
-    return (; lons, lats, B = B.(r, deg2rad.(90 .- lats'), deg2rad.(lons)))
+    B = model(SphericalGrid(f, r, deg2rad.(90 .- lats), deg2rad.(lons)))
+    return (; lons, lats, B = permutedims(B))
 end
