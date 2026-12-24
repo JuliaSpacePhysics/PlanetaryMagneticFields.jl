@@ -35,67 +35,103 @@ using CairoMakie, GeoMakie
 using PlanetaryMagneticFields
 ```
 
-Maps are centred on 0° longitude in the model's frame, with east longitude increasing to the
-right. Tick labels are hidden because they collide with curved map outlines; show them with
-`axis = (; xticklabelsvisible = true, yticklabelsvisible = true)`.
+Maps are centred on 0° longitude in the model's frame, with east to the right.
 
-### Different Projections
+### Every Planet
 
-Various map projections are supported via PROJ strings:
-
-```@example plotting
-model = load_model("igrf2020")
-
-let fig = Figure(size=(1200, 400))
-    sf1 = plot_fieldmap(fig[1, 1], model; axis=(; title="Mollweide"), dest="+proj=moll")
-    sf2 = plot_fieldmap(fig[1, 2], model; axis=(; title="Robinson"), dest="+proj=robin")
-    sf3 = plot_fieldmap(fig[1, 3], model; axis=(; title="Equal Earth"), dest="+proj=eqearth")
-fig
-end
-```
-
-### Plotting All Planets
-
-Map the radial field (Bᵣ) at the surface of every planet with a model:
+The radial field at the surface, red where it points outward:
 
 ```@example plotting
 plot_models()
 ```
 
-The strongest crustal anomalies on Mars set its colour scale. Narrow the scale to bring out
-weaker ones, at the cost of saturating the strongest:
+- Mercury and Saturn are symmetric about the rotation axis; both models contain only zonal terms.
+- Earth and Jupiter are tilted dipoles with regional structure. The Ganymede model is a pure dipole.
+- Uranus and Neptune have no clear dipole pattern: the quadrupole is as strong as the dipole.
+- Mars has no global dynamo. Its magnetized crust is concentrated in the southern highlands.
+
+Each map has its own colour scale, and pointed colorbar ends mark where colours saturate.
+On Mars the strongest anomalies set the scale; narrow it to bring out weaker ones, or pass
+`:full` to saturate nothing:
 
 ```@example plotting
-plot_fieldmap(load_model("langlais2019"); colorrange = (-1100, 1100), axis = (; title = "Mars"))
+plot_fieldmap(load_model("langlais2019"); colorrange = (-1100, 1100))
 ```
 
-### Custom Multi-Planet Figures
+### Comparing Models
 
-You can create custom layouts with specific planets and models:
+Pass `models` to choose the panels, and `colorrange` to share one scale. Jupiter before
+Juno (VIP4) and after 9 (JRM09) and 33 (JRM33) orbits:
 
 ```@example plotting
-# Giant planets comparison
-planets = [
-    (:Jupiter, "JRM09"),
-    (:Saturn, "Cassini11"),
-    (:Uranus, "AH5"),
-    (:Neptune, "GSFCO8"),
-]
-models = load_model.(last.(planets))
+models = load_model.(["vip4", "jrm09", "jrm33"])
+plot_models(; models, colorrange = (-1.9e6, 1.9e6))
 ```
 
-```@example plotting
-plot_models(; models = models[1:2])
-```
+The patch of inward field just south of the equator, the Great Blue Spot, is absent from VIP4.
+
+### Distance from the Planet
+
+A term of degree ``n`` falls off as ``r^{-(n+2)}``, so small scales disappear first and the
+dipole remains:
 
 ```@example plotting
-let fig = Figure()
-    fpos = [(1, 1), (1, 2), (2, 1), (2,2)]
-    for (idx, (planet, model_name)) in enumerate(planets)
-        ax = GeoAxis(fig[fpos[idx]...];  title="$(planet) => $(model_name)")
-        sf = plot_fieldmap!(ax, models[idx]; r=1.0)
+let fig = Figure(size = (1000, 260)), model = load_model("jrm33")
+    for (i, r) in enumerate((1.0, 1.5, 4.0))
+        plot_fieldmap(fig[1, i], model; r, axis = (; title = "r = $r RJ"))
     end
-    Label(fig[0, :], "Giant Planet Magnetic Fields")
+    fig
+end
+```
+
+### Change over Time
+
+Time-varying models take a date. Earth's weak-field region, the South Atlantic Anomaly, has
+deepened and moved west since 1965:
+
+```@example plotting
+using Dates
+using LinearAlgebra: norm
+
+let fig = Figure(size = (1000, 340))
+    for (i, year) in enumerate((1965, 2025))
+        (ax, _), _ = plot_fieldmap(
+            fig[1, i], IGRF(), Date(year);
+            idx = norm, colorrange = (22_000, 68_000), axis = (; title = "$year"),
+        )
+        lines!(ax, GeoMakie.coastlines(); color = :white, linewidth = 0.7)
+    end
+    fig
+end
+```
+
+### Field Components
+
+`idx` selects ``B_r`` (1), ``B_θ`` (2), ``B_φ`` (3) or any function of the field vector:
+
+```@example plotting
+let fig = Figure(size = (1000, 260), figure_padding = 24)
+    for (i, idx) in enumerate((2, 3, norm))
+        plot_fieldmap(fig[1, i], load_model("jrm33"); idx)
+    end
+    fig
+end
+```
+
+### Projections
+
+`dest` accepts any PROJ string. Tick labels are hidden because they collide with
+curved outlines; show them with `axis = (; xticklabelsvisible = true, yticklabelsvisible = true)`.
+
+```@example plotting
+let fig = Figure(size = (1000, 260)), model = load_model("igrf2020")
+    for (i, (title, dest)) in enumerate([
+            "Robinson" => "+proj=robin",
+            "Equal Earth" => "+proj=eqearth",
+            "Plate carrée" => "+proj=eqc",
+        ])
+        plot_fieldmap(fig[1, i], model; dest, axis = (; title))
+    end
     fig
 end
 ```
@@ -113,7 +149,7 @@ directions to give closed footpoint-to-footpoint loops, then projected into the
 ```@example plotting
 using OrdinaryDiffEqTsit5                     # any SciML solver works
 
-model = load_model("jrm33"; degree = 13)
+model = load_model("jrm33")
 
 n = 8
 # Surface starts at φ = 0, southern-hemisphere colatitudes 145°…157.5°
@@ -145,20 +181,3 @@ fig
 - `dir = ±1` — parallel / anti-parallel to **B**
 - `rmin`, `rmax` — inner / outer termination radii in planetary radii
 - `maxs` — maximum arc length (cuts off lines that wander)
-
-### Different Field Components
-
-Plot different components of the magnetic field:
-
-```@example plotting
-using LinearAlgebra: norm
-
-model = load_model("jrm09")
-let fig = Figure(; size=(600, 300))
-    # Radial component
-    plot_fieldmap(fig[1, 1], model; idx=1)
-    # Field magnitude
-    plot_fieldmap(fig[1, 2], model; idx=norm, colormap=:plasma)
-    fig
-end
-```
