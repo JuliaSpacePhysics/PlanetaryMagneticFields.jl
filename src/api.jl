@@ -28,11 +28,13 @@ end
 """
     plot_fieldmap!(ax, model[, t]; idx = 1, kwargs...)
 
-Draw a [`fieldmap`](@ref) on the `GeoAxis` `ax` and return the plot. `idx` selects
-`Bᵣ` (1), `Bθ` (2), `Bφ` (3) or a function of the field vector such as `norm`.
-Keywords of `fieldmap` are passed to it, others to `surface!`.
-
+Draw a [`fieldmap`](@ref) on the `GeoAxis` `ax` and return the plot.
 Requires GeoMakie and a Makie backend.
+
+- `idx`: `1`, `2`, `3` for `Bᵣ`, `Bθ`, `Bφ`, or a function of the field vector such as `norm`.
+- `colorrange`: `(lo, hi)`, or `:full` for the whole data range. By default, values beyond
+  4 rms are clipped, shown by pointed colorbar ends.
+- Other keywords go to `fieldmap` (`r`, `nlat`, `nlon`, `frame`) or `surface!`.
 """
 function plot_fieldmap! end
 
@@ -53,9 +55,14 @@ plot_fieldmap(fig[1, 2], IGRF(), Date(2020); idx = norm)
 function plot_fieldmap end
 
 """
-    plot_models(; r=1.0, models=nothing, dest="+proj=moll", kwargs...)
+    plot_models(; models = nothing, figure = (;), kwargs...)
 
-Plot field maps of `models` (models or `planet => model` pairs); by default
-one per body except Mars and Ganymede.
+Map several models in one figure, each with its own colour scale. `models` holds models or
+`label => model` pairs; by default, one model for each planet with a field model and for Ganymede.
+Other keywords are those of [`plot_fieldmap`](@ref).
+
+```julia
+plot_models(; models = load_model.(["jrm09", "cassini11"]), r = 1.5)
+```
 """
 function plot_models end

@@ -64,6 +64,10 @@ using CairoMakie, GeoMakie
 using PlanetaryMagneticFields
 ```
 
+Maps are centred on 0° longitude in the model's frame, with east longitude increasing to the
+right. Tick labels are hidden because they collide with curved map outlines; show them with
+`axis = (; xticklabelsvisible = true, yticklabelsvisible = true)`.
+
 ### Different Projections
 
 Various map projections are supported via PROJ strings:
@@ -81,21 +85,18 @@ end
 
 ### Plotting All Planets
 
-Create a comprehensive figure showing magnetic field maps for all supported planets:
+Map the radial field (Bᵣ) at the surface of every planet with a model:
 
 ```@example plotting
-plot_models(; r=0.9, figure = (; size=(1200, 400)), position = Makie.Right())
+plot_models()
 ```
 
-This displays the radial magnetic field (Bᵣ) at the surface for:
-- **Mercury** (Anderson 2012 model)
-- **Earth** (IGRF 2020 model)
-- **Mars** (Langlais 2019 crustal field model)
-- **Jupiter** (JRM09 model)
-- **Saturn** (Cassini 11 model)
-- **Uranus** (AH5 model)
-- **Neptune** (GSFC O8 model)
-- **Ganymede** (Kivelson 2002 model)
+The strongest crustal anomalies on Mars set its colour scale. Narrow the scale to bring out
+weaker ones, at the cost of saturating the strongest:
+
+```@example plotting
+plot_fieldmap(load_model("langlais2019"); colorrange = (-1100, 1100), axis = (; title = "Mars"))
+```
 
 ### Custom Multi-Planet Figures
 
@@ -113,7 +114,7 @@ models = load_model.(last.(planets))
 ```
 
 ```@example plotting
-plot_models(; r=0.9, models = models[1:2])
+plot_models(; models = models[1:2])
 ```
 
 ```@example plotting
