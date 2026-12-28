@@ -16,35 +16,6 @@ r = ustrip(u"km", r_km) / model.radius
 model(SphericalPoint(S3RH, r, θ, φ))
 ```
 
-### Computing on multiple positions
-
-```@example example
-using PlanetaryMagneticFields
-
-model = load_model("jrm09")
-B_sph = at(model; from = (S3RH, Spherical))
-
-# Evaluate at different positions
-positions = [
-    (1.5, 0.0, 0.0),      # North pole, 1.5 RJ
-    (2.0, π/2, 0.0),      # Equator, 2 RJ
-    (1.0, π/4, π/2),      # 45° colatitude, 90° longitude
-]
-B = B_sph.(positions)
-```
-
-### Computing on a Grid
-
-You can compute field values over a latitude-longitude grid:
-
-```@example example
-# Compute field vectors at 1.5 planetary radii
-(; lons, lats, B) = fieldmap(model; r=1.5, nlat=90, nlon=180)
-Br = getindex.(B, 1)
-# Field statistics
-println("Br range: $(minimum(Br)) to $(maximum(Br)) nT")
-```
-
 ### Using Cartesian Coordinates
 
 ```@example example

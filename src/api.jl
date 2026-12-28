@@ -1,7 +1,7 @@
 """
     load_model(name; degree = :recommended, order = nothing)
 
-Load a static internal magnetic field model by name from [`available_models`](@ref).
+Load a static internal magnetic field model by (case-insensitive) name from [`available_models`](@ref).
 
 `degree` truncates the expansion: `:recommended` uses the degree recommended for the model
 (all stored degrees if there is none), `:full` all stored degrees, and an integer that degree.

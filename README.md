@@ -2,9 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/1140943453.svg)](https://doi.org/10.5281/zenodo.18428922)
 
-**A unified framework for planetary magnetic field modeling in Julia.**
-
-PlanetaryMagneticFields.jl provides easy access to spherical harmonic models of planetary magnetic fields.
+Spherical harmonic models of planetary **internal** magnetic fields (Mercury, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Ganymede).
 
 ## Quick Start
 
@@ -12,13 +10,13 @@ PlanetaryMagneticFields.jl provides easy access to spherical harmonic models of 
 using Pkg; Pkg.add("PlanetaryMagneticFields")
 using PlanetaryMagneticFields
 
-models = available_models()
-# Load a Jupiter magnetic field model by unique name
-model = load_model(:JRM33; degree=13)
+available_models(:jupiter)
+# Load JRM33 at its recommended default degree (13; pass `degree = :full` for stored 30)
+model = load_model("jrm33")
 
-# Evaluate the field at a position (1.5 Jupiter radii, 45° colatitude, 0° longitude)
-r, θ, φ = 1.5, π/4, 0.0
-B = model(SphericalPoint(S3RH, r, θ, φ))  # [B_r, B_θ, B_φ] in nT
+# Evaluate at 1.5 RJ, 20°N planetocentric latitude, 120°W longitude
+r, θ, φ = 1.5, deg2rad(90 - 20), mod2pi(-deg2rad(120))
+B = model(SphericalPoint(S3RH, r, θ, φ))  # [Bᵣ, Bθ, Bφ] in nT (outward, southward, eastward)
 
 # Or bind the input convention once for repeated calls
 B_sph = at(model; from = (S3RH, Spherical))
@@ -26,11 +24,19 @@ B_sph(r, θ, φ)
 positions = [(r, θ, φ), (2.0, π/2, 0.0)]
 B = B_sph.(positions)
 
-# Time-Varying Models (i.e. IGRF for Earth)
+# Time-varying Earth model (IGRF-14, 1965–2030)
 using Dates
 
-model = IGRF()
-model(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
+igrf = IGRF()
+igrf(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
+
+# Field vectors on a 1° lon-lat grid (degrees)
+(; lons, lats, B) = fieldmap(model; r = 1.0)
+Br = getindex.(B, 1)
+
+# Maps with a Makie backend; also `plot_fieldmap!(ax, model)` and `plot_models()`
+using CairoMakie, GeoMakie
+plot_fieldmap(model)
 ```
 
 ## Choosing a frame
@@ -38,10 +44,12 @@ model(SphericalPoint(GEO, r, θ, φ), DateTime(2020))
 Use `S3RH` for Jupiter (right-handed System III, 1965, east longitude) and `GEO`
 for Earth. For other bodies, use `frame(model)` (or the qualified
 constant, e.g. `PlanetaryMagneticFields.ULS` for Uranus).
+Positions are measured from the planet center in units of `model.radius` (km), which is the same for all models of a body.
 
-`available_models(:jupiter)` lists the names accepted by `load_model`.
-For coordinates already in the model's frame, use `frame(model)` and divide distances in km by `model.radius`. 
-See [coordinate conventions](docs/src/index.md#coordinate-systems) before using spacecraft data.
+- [Models & catalog](docs/src/models.md#available-models): all 86 bundled models, default/stored degrees, and reference radii.
+- [Coordinate conventions](docs/src/models.md#coordinate-systems): spherical/Cartesian definitions — check before using spacecraft data.
+- [Examples](docs/src/examples.md): field maps, plotting, and [field-line tracing](docs/src/examples.md#tracing-field-lines-jupiter) (`trace`).
+- [API Reference](docs/src/api.md): full reference.
 
 ## Elsewhere
 
@@ -51,7 +59,6 @@ See [coordinate conventions](docs/src/index.md#coordinate-systems) before using 
 - [PSH](https://github.com/rjwilson-LASP/PSH): Planetary Spherical Harmonics community code
 - [TsyganenkoModels.jl](https://github.com/JuliaSpacePhysics/TsyganenkoModels.jl): Tsyganenko's models for Earth's magnetosphere
 - [Saturn-Mag-Model](https://github.com/NASA-Planetary-Science/Saturn-Mag-Model): FORTRAN source code for a Saturnian magnetospheric empirical magnetic field model derived from Cassini magnetometer data
-
 - [POT3D](https://github.com/predsci/POT3D): High Performance Potential Field Solver to approximate the solar coronal magnetic field using observed photospheric magnetic fields as a boundary condition
 - [SHTns](https://bitbucket.org/nschaeff/shtns/src/master/) & [SHTns.jl](https://github.com/fgerick/SHTns.jl): A high performance library for Spherical Harmonic Transform written in C
 
