@@ -20,49 +20,43 @@ B = B_sph.(positions)</code></pre><pre class="documenter-example-output"><code c
  SphericalBasis(S3RH, θ=0.0, φ=0.0)(227836.6453663935, 51356.355520781915, -1034.009128817006)
  SphericalBasis(S3RH, θ=1.5707963267948966, φ=0.0)(-9573.896513591539, 45457.37988446424, -3151.016273567004)
  SphericalBasis(S3RH, θ=0.7853981633974483, φ=1.5707963267948966)(286982.52658961504, 529841.9205580986, 38158.69343083008)</code></pre><h3 id="Computing-on-a-Grid"><a class="docs-heading-anchor" href="#Computing-on-a-Grid">Computing on a Grid</a><a id="Computing-on-a-Grid-1"></a><a class="docs-heading-anchor-permalink" href="#Computing-on-a-Grid" title="Permalink"></a></h3><p>You can compute field values over a latitude-longitude grid:</p><pre><code class="language-julia hljs"># Compute field vectors at 1.5 planetary radii
-(; lons, lats, B) = fieldmap(model; r=1.5, nlat=90, nlon=180)
-Br = getindex.(B, 1)
+field = fieldmap(model; r=1.5, nlat=90, nlon=180)
+Br = getindex.(field, 1)
 # Field statistics
-println(&quot;Br range: $(minimum(Br)) to $(maximum(Br)) nT&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Br range: -253611.7946153359 to 314494.24951135577 nT</code></pre><h3 id="Using-Cartesian-Coordinates"><a class="docs-heading-anchor" href="#Using-Cartesian-Coordinates">Using Cartesian Coordinates</a><a id="Using-Cartesian-Coordinates-1"></a><a class="docs-heading-anchor-permalink" href="#Using-Cartesian-Coordinates" title="Permalink"></a></h3><pre><code class="language-julia hljs"># Cartesian input and output
+println(&quot;Br range: $(minimum(Br)) to $(maximum(Br)) nT&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Br range: -253611.79461533588 to 314494.24951135594 nT</code></pre><h3 id="Using-Cartesian-Coordinates"><a class="docs-heading-anchor" href="#Using-Cartesian-Coordinates">Using Cartesian Coordinates</a><a id="Using-Cartesian-Coordinates-1"></a><a class="docs-heading-anchor-permalink" href="#Using-Cartesian-Coordinates" title="Permalink"></a></h3><pre><code class="language-julia hljs"># Cartesian input and output
 model = JRM09()
 x, y, z = 1.0, 0.5, 0.5  # In Jupiter radii
 B = model(S3RH(x, y, z)) # by default, output format follows input format
 
 # Cartesian input, spherical output
 model(S3RH(x, y, z); to = Spherical)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">SphericalBasis(S3RH, θ=1.1502619915109316, φ=0.4636476090008061)(107520.10842292442, 182556.05651367325, -22200.536860851287)</code></pre><h2 id="Visualization"><a class="docs-heading-anchor" href="#Visualization">Visualization</a><a id="Visualization-1"></a><a class="docs-heading-anchor-permalink" href="#Visualization" title="Permalink"></a></h2><pre><code class="language-julia hljs">using CairoMakie, GeoMakie
-using PlanetaryMagneticFields</code></pre><h3 id="Every-Planet"><a class="docs-heading-anchor" href="#Every-Planet">Every Planet</a><a id="Every-Planet-1"></a><a class="docs-heading-anchor-permalink" href="#Every-Planet" title="Permalink"></a></h3><p>The radial field at the surface, red where it points outward:</p><pre><code class="language-julia hljs">plot_models()</code></pre><img src="fcb83add.png" alt="Example block output" width="1200" height="460"/><ul><li>Mercury and Saturn are symmetric about the rotation axis; both models contain only zonal terms.</li><li>Earth and Jupiter are tilted dipoles with regional structure. The Ganymede model is a pure dipole.</li><li>Uranus and Neptune have no clear dipole pattern: the quadrupole is as strong as the dipole.</li><li>Mars has no global dynamo. Its magnetized crust is concentrated in the southern highlands.</li></ul><p>Each map has its own colour scale. On Mars, a few strong crustal anomalies would wash out weaker features. Pointed colorbar ends mark where colours saturate. To see the full range, use <code>plot_fieldmap(load_model(&quot;langlais2019&quot;); colorrange = :full)</code>.</p><h3 id="Comparing-Models"><a class="docs-heading-anchor" href="#Comparing-Models">Comparing Models</a><a id="Comparing-Models-1"></a><a class="docs-heading-anchor-permalink" href="#Comparing-Models" title="Permalink"></a></h3><p>Pass <code>models</code> to choose the panels, and <code>colorrange</code> to share one scale. Jupiter before Juno (VIP4) and after 9 (JRM09) and 33 (JRM33) orbits:</p><pre><code class="language-julia hljs">models = load_model.([&quot;vip4&quot;, &quot;jrm09&quot;, &quot;jrm33&quot;])
-plot_models(; models, colorrange = (-1.9e6, 1.9e6))</code></pre><img src="f9ddcb17.png" alt="Example block output" width="900" height="230"/><p>The patch of inward field just south of the equator, the Great Blue Spot, is absent from VIP4.</p><h3 id="Distance-from-the-Planet"><a class="docs-heading-anchor" href="#Distance-from-the-Planet">Distance from the Planet</a><a id="Distance-from-the-Planet-1"></a><a class="docs-heading-anchor-permalink" href="#Distance-from-the-Planet" title="Permalink"></a></h3><p>A term of degree <span>$n$</span> falls off as <span>$r^{-(n+2)}$</span>, so small scales disappear first and the dipole remains:</p><pre><code class="language-julia hljs">let fig = Figure(size = (1000, 260)), model = JRM33()
-    for (i, r) in enumerate((1.0, 1.5, 4.0))
-        plot_fieldmap(fig[1, i], model; r, axis = (; title = &quot;r = $r RJ&quot;))
-    end
-    fig
-end</code></pre><img src="b4241d39.png" alt="Example block output" width="1000" height="260"/><h3 id="Change-over-Time"><a class="docs-heading-anchor" href="#Change-over-Time">Change over Time</a><a id="Change-over-Time-1"></a><a class="docs-heading-anchor-permalink" href="#Change-over-Time" title="Permalink"></a></h3><p>Time-varying models take a date. Earth&#39;s weak-field region, the South Atlantic Anomaly, has deepened and moved west since 1965:</p><pre><code class="language-julia hljs">using Dates
-using LinearAlgebra: norm
+using PlanetaryMagneticFields</code></pre><h3 id="Different-Projections"><a class="docs-heading-anchor" href="#Different-Projections">Different Projections</a><a id="Different-Projections-1"></a><a class="docs-heading-anchor-permalink" href="#Different-Projections" title="Permalink"></a></h3><p>Various map projections are supported via PROJ strings:</p><pre><code class="language-julia hljs">model = load_model(&quot;igrf2020&quot;)
 
-let fig = Figure(size = (1000, 340))
-    for (i, year) in enumerate((1965, 2025))
-        (ax, _), _ = plot_fieldmap(
-            fig[1, i], IGRF(), Date(year);
-            idx = norm, colorrange = (22_000, 68_000), axis = (; title = &quot;$year&quot;),
-        )
-        lines!(ax, GeoMakie.coastlines(); color = :white, linewidth = 0.7)
+let fig = Figure(size=(1200, 400))
+    sf1 = plot_fieldmap(fig[1, 1], model; axis=(; title=&quot;Mollweide&quot;), dest=&quot;+proj=moll&quot;)
+    sf2 = plot_fieldmap(fig[1, 2], model; axis=(; title=&quot;Robinson&quot;), dest=&quot;+proj=robin&quot;)
+    sf3 = plot_fieldmap(fig[1, 3], model; axis=(; title=&quot;Equal Earth&quot;), dest=&quot;+proj=eqearth&quot;)
+fig
+end</code></pre><img src="280eaea0.png" alt="Example block output" width="1200" height="400"/><h3 id="Plotting-All-Planets"><a class="docs-heading-anchor" href="#Plotting-All-Planets">Plotting All Planets</a><a id="Plotting-All-Planets-1"></a><a class="docs-heading-anchor-permalink" href="#Plotting-All-Planets" title="Permalink"></a></h3><p>Create a comprehensive figure showing magnetic field maps for all supported planets:</p><pre><code class="language-julia hljs">plot_models(; r=0.9, figure = (; size=(1200, 400)), position = Makie.Right())</code></pre><img src="9e5c6a22.png" alt="Example block output" width="1200" height="400"/><p>This displays the radial magnetic field (Bᵣ) at the surface for:</p><ul><li><strong>Mercury</strong> (Anderson 2012 model)</li><li><strong>Earth</strong> (IGRF 2020 model)</li><li><strong>Mars</strong> (Langlais 2019 crustal field model)</li><li><strong>Jupiter</strong> (JRM09 model)</li><li><strong>Saturn</strong> (Cassini 11 model)</li><li><strong>Uranus</strong> (AH5 model)</li><li><strong>Neptune</strong> (GSFC O8 model)</li><li><strong>Ganymede</strong> (Kivelson 2002 model)</li></ul><h3 id="Custom-Multi-Planet-Figures"><a class="docs-heading-anchor" href="#Custom-Multi-Planet-Figures">Custom Multi-Planet Figures</a><a id="Custom-Multi-Planet-Figures-1"></a><a class="docs-heading-anchor-permalink" href="#Custom-Multi-Planet-Figures" title="Permalink"></a></h3><p>You can create custom layouts with specific planets and models:</p><pre><code class="language-julia hljs"># Giant planets comparison
+planets = [
+    (:Jupiter, &quot;JRM09&quot;),
+    (:Saturn, &quot;Cassini11&quot;),
+    (:Uranus, &quot;AH5&quot;),
+    (:Neptune, &quot;GSFCO8&quot;),
+]
+models = load_model.(last.(planets))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">4-element Vector{GeoCotrans.SphericalHarmonicModel{GeoCotrans.GaussCoefficients{Matrix{Float64}, Matrix{Float64}}, Float64}}:
+ SphericalHarmonicModel(name=jrm09, radius=71492.0, degree=20, order=20)
+ SphericalHarmonicModel(name=cassini11, radius=60268.0, degree=12, order=0)
+ SphericalHarmonicModel(name=ah5, radius=25559.0, degree=4, order=4)
+ SphericalHarmonicModel(name=gsfco8, radius=24764.0, degree=3, order=3)</code></pre><pre><code class="language-julia hljs">plot_models(; r=0.9, models = models[1:2])</code></pre><img src="b5ba5c8d.png" alt="Example block output" width="600" height="450"/><pre><code class="language-julia hljs">let fig = Figure()
+    fpos = [(1, 1), (1, 2), (2, 1), (2,2)]
+    for (idx, (planet, model_name)) in enumerate(planets)
+        ax = GeoAxis(fig[fpos[idx]...];  title=&quot;$(planet) =&gt; $(model_name)&quot;)
+        sf = plot_fieldmap!(ax, models[idx]; r=1.0)
     end
+    Label(fig[0, :], &quot;Giant Planet Magnetic Fields&quot;)
     fig
-end</code></pre><img src="b2441f3e.png" alt="Example block output" width="1000" height="340"/><h3 id="Field-Components"><a class="docs-heading-anchor" href="#Field-Components">Field Components</a><a id="Field-Components-1"></a><a class="docs-heading-anchor-permalink" href="#Field-Components" title="Permalink"></a></h3><p><code>idx</code> selects <span>$B_r$</span> (1), <span>$B_θ$</span> (2), <span>$B_φ$</span> (3) or any function of the field vector:</p><pre><code class="language-julia hljs">let fig = Figure(size = (1000, 260))
-    for (i, idx) in enumerate((2, 3, norm))
-        plot_fieldmap(fig[1, i], JRM33(); idx)
-    end
-    fig
-end</code></pre><img src="1ea42041.png" alt="Example block output" width="1000" height="260"/><h3 id="Projections"><a class="docs-heading-anchor" href="#Projections">Projections</a><a id="Projections-1"></a><a class="docs-heading-anchor-permalink" href="#Projections" title="Permalink"></a></h3><p><code>dest</code> accepts any PROJ string. Tick labels are hidden by default:</p><pre><code class="language-julia hljs">let fig = Figure(size = (1000, 260)), model = load_model(&quot;igrf2020&quot;)
-    for (i, (title, dest)) in enumerate([
-            &quot;Robinson&quot; =&gt; &quot;+proj=robin&quot;,
-            &quot;Equal Earth&quot; =&gt; &quot;+proj=eqearth&quot;,
-            &quot;Plate carrée&quot; =&gt; &quot;+proj=eqc&quot;,
-        ])
-        plot_fieldmap(fig[1, i], model; dest, axis = (; title, yticklabelsvisible = true))
-    end
-    fig
-end</code></pre><img src="db8f30af.png" alt="Example block output" width="1000" height="260"/><h3 id="Tracing-Field-Lines-(Jupiter)"><a class="docs-heading-anchor" href="#Tracing-Field-Lines-(Jupiter)">Tracing Field Lines (Jupiter)</a><a id="Tracing-Field-Lines-(Jupiter)-1"></a><a class="docs-heading-anchor-permalink" href="#Tracing-Field-Lines-(Jupiter)" title="Permalink"></a></h3><p><code>trace</code> from <a href="https://github.com/JuliaSpacePhysics/GeoCotrans.jl">GeoCotrans</a> integrates <code>du/ds = ±B̂(u)</code> along arc length. </p><p>This reproduces the JRM33 panel of <a href="https://github.com/mattkjames7/JupiterMag#331-plotting">JupiterMag&#39;s <code>PlotRhoZ</code> example</a>: 8 field lines starting on the surface in the System III prime meridian (φ=0), traced both directions to give closed footpoint-to-footpoint loops, then projected into the <code>ρ</code>–<code>z</code> plane where <code>ρ = √(x² + y²)</code>.</p><pre><code class="language-julia hljs">using OrdinaryDiffEqTsit5                     # any SciML solver works
+end</code></pre><img src="5c92b29b.png" alt="Example block output" width="600" height="450"/><h3 id="Tracing-Field-Lines-(Jupiter)"><a class="docs-heading-anchor" href="#Tracing-Field-Lines-(Jupiter)">Tracing Field Lines (Jupiter)</a><a id="Tracing-Field-Lines-(Jupiter)-1"></a><a class="docs-heading-anchor-permalink" href="#Tracing-Field-Lines-(Jupiter)" title="Permalink"></a></h3><p><code>trace</code> from <a href="https://github.com/JuliaSpacePhysics/GeoCotrans.jl">GeoCotrans</a> integrates <code>du/ds = ±B̂(u)</code> along arc length. </p><p>This reproduces the JRM33 panel of <a href="https://github.com/mattkjames7/JupiterMag#331-plotting">JupiterMag&#39;s <code>PlotRhoZ</code> example</a>: 8 field lines starting on the surface in the System III prime meridian (φ=0), traced both directions to give closed footpoint-to-footpoint loops, then projected into the <code>ρ</code>–<code>z</code> plane where <code>ρ = √(x² + y²)</code>.</p><pre><code class="language-julia hljs">using OrdinaryDiffEqTsit5                     # any SciML solver works
 
 model = JRM33()
 
@@ -88,4 +82,13 @@ for line in lines
            color = :black, linewidth = 1.2)
 end
 xlims!(ax, -2, 15); ylims!(ax, -6, 6)
-fig</code></pre><img src="8706db19.png" alt="Example block output" width="650" height="400"/><p><code>trace</code> keywords used above:</p><ul><li><code>dir = ±1</code> — parallel / anti-parallel to <strong>B</strong></li><li><code>rmin</code>, <code>rmax</code> — inner / outer termination radii in planetary radii</li><li><code>maxs</code> — maximum arc length (cuts off lines that wander)</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../">« Home</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 09:27">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+fig</code></pre><img src="8706db19.png" alt="Example block output" width="650" height="400"/><p><code>trace</code> keywords used above:</p><ul><li><code>dir = ±1</code> — parallel / anti-parallel to <strong>B</strong></li><li><code>rmin</code>, <code>rmax</code> — inner / outer termination radii in planetary radii</li><li><code>maxs</code> — maximum arc length (cuts off lines that wander)</li></ul><h3 id="Different-Field-Components"><a class="docs-heading-anchor" href="#Different-Field-Components">Different Field Components</a><a id="Different-Field-Components-1"></a><a class="docs-heading-anchor-permalink" href="#Different-Field-Components" title="Permalink"></a></h3><p>Plot different components of the magnetic field:</p><pre><code class="language-julia hljs">using LinearAlgebra: norm
+
+model = load_model(&quot;jrm09&quot;)
+let fig = Figure(; size=(600, 300))
+    # Radial component
+    plot_fieldmap(fig[1, 1], model; idx=1)
+    # Field magnitude
+    plot_fieldmap(fig[1, 2], model; idx=norm, colormap=:plasma)
+    fig
+end</code></pre><img src="3877c93b.png" alt="Example block output" width="600" height="300"/></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../">« Home</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 09:30">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
