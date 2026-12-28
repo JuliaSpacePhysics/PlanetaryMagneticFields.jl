@@ -9,6 +9,7 @@ projects = ["docs", "test", "benchmark"]
 [deps]
 GeoCotrans = "4624b3bc-fe35-44f8-bfa8-722ff9c0e307"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
 
 [weakdeps]
 GeoMakie = "db073c08-6b98-4ee5-b6a4-5efafb3259c6"
@@ -20,4 +21,5 @@ PlanetaryMagneticFieldsMakieExt = "GeoMakie"
 GeoCotrans = "0.4.3"
 GeoMakie = "0.7"
 LinearAlgebra = "1"
+PrecompileTools = "1"
 julia = "1.10"

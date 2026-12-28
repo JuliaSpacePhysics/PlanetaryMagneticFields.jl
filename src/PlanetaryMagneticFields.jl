@@ -10,6 +10,7 @@ include("data.jl")
 include("coefficients.jl")
 include("fieldmap.jl")
 include("api.jl")
+include("workload.jl")
 
 export load_model, available_models, fieldmap
 export trace
