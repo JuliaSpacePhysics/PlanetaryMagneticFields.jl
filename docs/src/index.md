@@ -35,9 +35,6 @@ using PlanetaryMagneticFields
 # Load a Jupiter magnetic field model by unique name
 model = load_model(:JRM33; degree=13)
 
-# Or use the convenience accessor
-model = JRM33(degree=13)
-
 # Evaluate the field at a position (in planetary radii)
 # Position: 1.5 RJ, 45° colatitude, 0° longitude
 r, θ, φ = 1.5, π/4, 0.0
@@ -61,7 +58,7 @@ The [earlier models](https://ntrs.nasa.gov/citations/19810019490) use the same c
 ```@example quick_start
 λwest = 90.0
 p = SphericalPoint(S3RH, 1.5, π/4, mod2pi(-deg2rad(λwest)))
-[model(p) for model in (JRM33(degree = 13), load_model("VIP4"))]
+[model(p) for model in (load_model("jrm33"; degree = 13), load_model("VIP4"))]
 ```
 
 For other bodies, check `frame(model)` and its definition in the
@@ -95,7 +92,7 @@ using PlanetaryMagneticFields
 Here is an example of how to plot a magnetic field map for a single planet:
 
 ```@example plotting
-model = JRM09() # Load Jupiter's JRM09 model
+model = load_model("jrm09") # Load Jupiter's JRM09 model
 
 # Create a field map with Mollweide projection
 plot_fieldmap(model;
@@ -235,7 +232,7 @@ jm.Internal.Config(Model="jrm33", CartesianIn=false, CartesianOut=false)
 ```@repl comparison
 Br, Bt, Bp = jm.Internal.Field(r, θ, φ);
 B_py = pyconvert(Vector{Float64}, [Br[0], Bt[0], Bp[0]])
-model = JRM33(degree=13)
+model = load_model("jrm33"; degree=13)
 p = SphericalPoint(S3RH, r, θ, φ)
 B = model(p)
 @assert B_py ≈ Vector(B)

@@ -9,7 +9,7 @@ By default, positions are in planetary radii
 ```@example example
 using PlanetaryMagneticFields
 using Unitful
-model = JRM09()
+model = load_model("jrm09")
 r_km = 107238.0u"km"  # 1.5 RJ in km
 θ, φ = π/4, 0.0
 r = ustrip(u"km", r_km) / model.radius
@@ -21,7 +21,7 @@ model(SphericalPoint(S3RH, r, θ, φ))
 ```@example example
 using PlanetaryMagneticFields
 
-model = JRM09()
+model = load_model("jrm09")
 B_sph = at(model; from = (S3RH, Spherical))
 
 # Evaluate at different positions
@@ -49,7 +49,7 @@ println("Br range: $(minimum(Br)) to $(maximum(Br)) nT")
 
 ```@example example
 # Cartesian input and output
-model = JRM09()
+model = load_model("jrm09")
 x, y, z = 1.0, 0.5, 0.5  # In Jupiter radii
 B = model(S3RH(x, y, z)) # by default, output format follows input format
 
@@ -141,7 +141,7 @@ directions to give closed footpoint-to-footpoint loops, then projected into the
 ```@example plotting
 using OrdinaryDiffEqTsit5                     # any SciML solver works
 
-model = JRM33()
+model = load_model("jrm33"; degree = 13)
 
 n = 8
 # Surface starts at φ = 0, southern-hemisphere colatitudes 145°…157.5°

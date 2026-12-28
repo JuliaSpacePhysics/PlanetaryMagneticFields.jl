@@ -19,17 +19,13 @@ GeoCotrans.evalmodel(m::_UniformGSM, x, y, z, t) = m.B
     # Test with keyword arguments
     model_truncated = load_model("jrm33"; degree = 13)
     @test model_truncated.degree == 13
-
-    # Test convenience accessor functions
-    model_jrm33 = JRM33(degree = 13)
-    @test model_jrm33.degree == 13
-    @test frame(model_jrm33) === S3RH
-    @test_throws MethodError JRM33(frame = SaturnFixed)
+    @test frame(model_truncated) === S3RH
+    @test_throws MethodError load_model("jrm33"; frame = SaturnFixed)
 end
 
 @testset "callable model" begin
     using GeoCotrans: sph2car
-    model = JRM09()
+    model = load_model("jrm09")
 
     # Position at 1.5 RJ
     r_RJ = 1.5
@@ -83,7 +79,7 @@ end
 end
 
 @testset "fieldmap" begin
-    model = JRM09()
+    model = load_model("jrm09")
     field_map = fieldmap(model; r = 1.0)
     @test size(field_map.B) == (360, 180)
     @test field_map.lons == range(-180, 180, length = 360)

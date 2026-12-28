@@ -23,9 +23,6 @@ function load_model(name; degree = nothing, order = nothing)
     return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, BODIES[body].frame, degree, order)
 end
 
-JRM09(; kwargs...) = load_model("jrm09"; kwargs...)
-JRM33(; kwargs...) = load_model("jrm33"; kwargs...)
-
 """
     plot_fieldmap!(ax, model[, t]; idx = 1, kwargs...)
 
@@ -47,7 +44,7 @@ Returns a `FigureAxisPlot`, or `(AxisPlot, colorbar)` when drawn at the figure p
 `pos`, where `figure` does not apply.
 
 ```julia
-plot_fieldmap(JRM09(); r = 1.5, axis = (; title = "JRM09"))
+plot_fieldmap(load_model("jrm09"); r = 1.5, axis = (; title = "JRM09"))
 plot_fieldmap(fig[1, 2], IGRF(), Date(2020); idx = norm)
 ```
 """

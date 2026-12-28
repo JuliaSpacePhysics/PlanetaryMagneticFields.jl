@@ -14,7 +14,7 @@ include("api.jl")
 export load_model, available_models, fieldmap
 export trace
 
-export JRM09, JRM33, IGRF
+export IGRF
 export GEO, S3RH
 export SphericalPoint, Spherical, frame, at
 
