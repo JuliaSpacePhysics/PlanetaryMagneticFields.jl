@@ -7,7 +7,7 @@ using Aqua
 end
 
 @testset "quick test" begin
-    model = load_model("jrm33"; degree = 13)
+    model = load_model("jrm33")
     r, θ, φ = 8, π / 2, 0.0
     B = Vector(model(SphericalPoint(S3RH, r, θ, φ)))
     @test B ≈ [-250.03964154, 779.36280353, -48.0067748]

@@ -12,15 +12,24 @@ GeoCotrans.evalmodel(m::_UniformGSM, x, y, z, t) = m.B
 
 @testset "load_model" begin
     jrm09 = load_model(:JRM09)
-    @test (jrm09.degree, jrm09.order, jrm09.radius) == (20, 20, 71492.0)
+    @test jrm09.radius == 71492.0
     @test frame(jrm09) === S3RH
     # https://ankitbarik.github.io/planetMagFields/examples.html
     @test jrm09.coeffs[2, 0].g == 11670.4
     @test jrm09.coeffs[4, 2].h == 27811.2
 
-    jrm33 = load_model("jrm33")
-    @test (jrm33.degree, jrm33.order) == (30, 30)
-    @test (load_model("jrm33"; degree = 13).degree, load_model("jrm33"; degree = 13).order) == (13, 13)
+    @testset "$name $kw" for (name, kw, expected) in [
+            ("jrm09", (;), (10, 10)),
+            ("cassini11", (;), (11, 0)),
+            ("jrm33", (;), (13, 13)),
+            ("jrm33", (; order = 5), (13, 5)),
+            ("jrm33", (; degree = 18), (18, 18)),
+            ("jrm33", (; degree = :full), (30, 30)),
+            ("langlais2019", (;), (134, 134)),  # no recommended degree
+        ]
+        model = load_model(name; kw...)
+        @test (model.degree, model.order) == expected
+    end
     @test_throws MethodError load_model("jrm33"; frame = SaturnFixed)
 
     for name in available_models()

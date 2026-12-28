@@ -6,14 +6,14 @@ const SUITE = BenchmarkGroup()
 
 # Model loading
 SUITE["load"] = BenchmarkGroup()
-SUITE["load"]["JRM09"]  = @benchmarkable load_model("jrm09")
-SUITE["load"]["JRM33"]  = @benchmarkable load_model("jrm33")
+SUITE["load"]["JRM09"]  = @benchmarkable load_model("jrm09"; degree = 20)
+SUITE["load"]["JRM33"]  = @benchmarkable load_model("jrm33"; degree = 30)
 SUITE["load"]["JRM33_d13"] = @benchmarkable load_model("jrm33"; degree = 13)
 SUITE["load"]["IGRF"]   = @benchmarkable IGRF()
 
 # Single-point evaluation
 SUITE["eval"] = BenchmarkGroup()
-let jrm33 = load_model("jrm33"), jrm33_13 = load_model("jrm33"; degree = 13), igrf = IGRF()
+let jrm33 = load_model("jrm33"; degree = 30), jrm33_13 = load_model("jrm33"; degree = 13), igrf = IGRF()
     r, θ, φ = 1.5, π / 4, 0.0
     SUITE["eval"]["JRM33"]     = @benchmarkable $jrm33($(SphericalPoint(S3RH, r, θ, φ)))
     SUITE["eval"]["JRM33_d13"] = @benchmarkable $jrm33_13($(SphericalPoint(S3RH, r, θ, φ)))

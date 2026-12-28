@@ -1,0 +1,1 @@
+- **Breaking**: `load_model` defaults to `degree = :recommended`, truncating `"jrm33"` to 13, `"jrm09"` to 10, and `"cassini11"` to 11; other models still load all stored degrees. Pass `degree = :full` for the previous behavior; `degree = nothing` now throws.

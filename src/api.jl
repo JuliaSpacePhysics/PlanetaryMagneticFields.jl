@@ -1,25 +1,27 @@
 """
-    load_model(name; degree = nothing, order = nothing)
+    load_model(name; degree = :recommended, order = nothing)
 
-Load a magnetic field model by a case-insensitive name from [`available_models`](@ref).
-`degree` and `order` truncate the expansion.
+Load a static internal magnetic field model by name from [`available_models`](@ref).
 
-Positions are in units of `model.radius` (km) and carry a frame, `frame(model)` for
-positions already in the model's axes.
-
-```julia
-model = load_model("jrm33"; degree = 13)
-model(SphericalPoint(S3RH, 1.5, π/4, 0.0))      # (Bᵣ, Bθ, Bφ) in nT
-model(S3RH(1.0, 0.0, 0.5))                      # (Bx, By, Bz) in nT
-model(S3RH(1.0, 0.0, 0.5); to = Spherical)
-```
+`degree` truncates the expansion: `:recommended` uses the degree recommended for the model
+(all stored degrees if there is none), `:full` all stored degrees, and an integer that degree.
+`order` further limits the order.
 """
-function load_model(name; degree = nothing, order = nothing)
+function load_model(name; degree = :recommended, order = nothing)
     name = lowercase(String(name))
     body = get(MODEL_BODIES, name) do
         throw(ArgumentError("Unknown model: $name. See `available_models()`."))
     end
-    coeffs = load_coefficients(_coeffs_path(string(body), name * ".dat"))
+    (; coeffs, default_degree) = load_coefficients(_coeffs_path(string(body), name * ".dat"))
+    degree = if degree === :recommended
+        default_degree
+    elseif degree === :full
+        nothing
+    elseif degree isa Integer
+        Int(degree)
+    else
+        throw(ArgumentError("degree must be an integer, :recommended, or :full; got $(repr(degree))"))
+    end
     return SphericalHarmonicModel(name, coeffs; BODIES[body].radius, BODIES[body].frame, degree, order)
 end
 
