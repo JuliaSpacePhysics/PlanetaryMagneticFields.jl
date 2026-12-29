@@ -1,5 +1,0 @@
-- **Breaking**: Requires GeoCotrans 0.4. Positions carry a frame: `model(r, θ, φ)` → `model(SphericalPoint(S3RH, r, θ, φ))`, `model(x, y, z; from = :cartesian)` → `model(S3RH(x, y, z))`. For plain tuples or vectors, pass `from` to the call or bind it with `at(model; from = (S3RH, Spherical))`.
-- **Breaking**: Each body has its own frame instead of the shared `PlanetFrame`: `S3RH` (Jupiter) and `GEO` (Earth) are exported; other bodies use `frame(model)` (public constants `MercuryFixed`, `MarsFixed`, `SaturnFixed`, `ULS` (Uranus), `NLS` (Neptune), `GanymedeFixed`). `getcsys(model)` → `frame(model)`.
-- **Breaking**: Unitful positions are no longer accepted; divide lengths by `model.radius` (km).
-- **Breaking**: Model calls and `fieldmap` elements return a `FrameVector`. Indexing and `norm` work as before; use `Vector(B)` or `Tuple(B)` for plain components.
-- **Breaking**: `Cartesian3` is no longer exported; use `PlanetaryMagneticFields.Cartesian3`.

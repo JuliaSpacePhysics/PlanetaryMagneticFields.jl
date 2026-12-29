@@ -1,1 +1,0 @@
-- **Breaking**: Removed `JRM09` and `JRM33` shorthands; use `load_model("jrm09")` and `load_model("jrm33"; degree = 13)`

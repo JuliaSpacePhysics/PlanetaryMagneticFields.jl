@@ -1,1 +1,0 @@
-- `fieldmap`, `plot_fieldmap` and `plot_fieldmap!` accept a time for time-varying models, `plot_fieldmap(IGRF(), Date(2020))`, and a `frame` for the map grid (default: the model's native frame).

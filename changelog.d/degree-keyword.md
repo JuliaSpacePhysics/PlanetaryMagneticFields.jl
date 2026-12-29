@@ -1,2 +1,0 @@
-- **Breaking**: `load_model` take `degree` instead of `max_degree`.
-- **Breaking**: Removed `degree(model)` and `order(model)`; use `model.degree` and `model.order`.

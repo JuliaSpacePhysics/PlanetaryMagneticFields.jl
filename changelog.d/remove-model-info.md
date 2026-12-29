@@ -1,1 +1,0 @@
-- **Breaking**: Removed `model_info`. Model parameters live on the loaded model (`model.degree`, `model.order`, `model.radius`, `frame(model)`); model details and references are documented in the manual.

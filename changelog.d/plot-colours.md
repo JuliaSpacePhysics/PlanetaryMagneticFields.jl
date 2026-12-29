@@ -1,1 +1,0 @@
-- Field maps draw outward (positive) fields red and one-signed quantities with `:viridis`, and limit colours to 4 rms so that crustal anomalies do not blank the map. Use `colorrange = :full` to include all extremes. Tick labels are hidden by default; restore them with `axis = (; xticklabelsvisible = true, yticklabelsvisible = true)`.

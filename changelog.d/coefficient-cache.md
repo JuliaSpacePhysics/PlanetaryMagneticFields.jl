@@ -1,1 +1,0 @@
-- **Breaking**: Remove coefficient caching and the `use_cache` keyword from `load_model`, `JRM09` and `JRM33`. Each model owns its coefficients.
