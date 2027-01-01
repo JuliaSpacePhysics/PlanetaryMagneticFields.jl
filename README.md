@@ -7,7 +7,7 @@ Spherical harmonic models of planetary **internal** magnetic fields (Mercury, Ea
 ## Quick Start
 
 ```julia
-using Pkg; Pkg.add("PlanetaryMagneticFields")
+using Pkg; Pkg.add(["PlanetaryMagneticFields", "CairoMakie", "GeoMakie"])
 using PlanetaryMagneticFields
 
 available_models(:jupiter)
